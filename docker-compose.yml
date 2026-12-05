@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16
+    container_name: nutricao-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nutricao
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nutricao"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: nutricao-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/nutricao?schema=public
+      # Em produção, troque o JWT_SECRET por um valor longo e aleatório
+      # (ex.: gerado com `openssl rand -hex 32`) e passe-o via variável
+      # de ambiente do provedor, nunca versionado no repositório.
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-troque-em-producao}
+      PORT: 4000
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: nutricao-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # URL pública do backend vista pelo navegador. Em produção,
+      # ajuste para a URL do backend publicado (Render/Railway).
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:

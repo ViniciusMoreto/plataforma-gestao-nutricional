@@ -1,0 +1,275 @@
+// Plataforma de Gestão Nutricional — esquema Prisma (PostgreSQL)
+// Um único nutricionista administrador + alunos com login próprio.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Sexo {
+  MASCULINO
+  FEMININO
+  OUTRO
+}
+
+enum StatusAluno {
+  ATIVO
+  INATIVO
+}
+
+enum StatusPlano {
+  ATIVO
+  ARQUIVADO
+}
+
+enum TipoArquivo {
+  PLANO
+  DOCUMENTO
+  FOTO
+}
+
+enum CategoriaFoto {
+  FRENTE
+  COSTAS
+  LATERAL
+  OUTRA
+}
+
+enum TipoReset {
+  NUTRICIONISTA
+  ALUNO
+}
+
+model Nutritionist {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  crn       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  settings Settings?
+  files    File[]   @relation("NutritionistFiles")
+}
+
+model Student {
+  id             String      @id @default(cuid())
+  nomeCompleto   String
+  email          String      @unique
+  telefone       String?
+  dataNascimento DateTime
+  sexo           Sexo
+  alturaCm       Float?
+  observacoes    String?
+  fotoUrl        String?
+  status         StatusAluno @default(ATIVO)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  credential  StudentCredential?
+  assessments Assessment[]
+  mealPlans   MealPlan[]
+  files       File[]
+}
+
+model StudentCredential {
+  id        String   @id @default(cuid())
+  studentId String   @unique
+  senhaHash String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Assessment {
+  id                   String   @id @default(cuid())
+  studentId            String
+  data                 DateTime @default(now())
+  pesoKg               Float
+  alturaCm             Float
+  idade                Int
+  imc                  Float
+  classificacaoImc     String
+  // Circunferências (cm)
+  pescoco              Float?
+  ombros               Float?
+  torax                Float?
+  cintura              Float?
+  abdomen              Float?
+  quadril              Float?
+  // Braço direito/esquerdo (genérico): colunas mantidas apenas para não
+  // perder dados antigos. Não são mais expostas na API nem exibidas/editadas
+  // no frontend — ficam só o braço relaxado e o contraído de cada lado.
+  bracoDireito         Float?
+  bracoEsquerdo        Float?
+  bracoRelaxadoDireito Float?
+  bracoRelaxadoEsquerdo Float?
+  bracoContraidoDireito Float?
+  bracoContraidoEsquerdo Float?
+  antebracoDireito     Float?
+  antebracoEsquerdo    Float?
+  punhoDireito         Float?
+  punhoEsquerdo        Float?
+  coxaDireita          Float?
+  coxaEsquerda         Float?
+  coxaProximalDireita  Float?
+  coxaProximalEsquerda Float?
+  panturrilhaDireita   Float?
+  panturrilhaEsquerda  Float?
+  // Dobras cutâneas (mm)
+  tricipital           Float?
+  bicipital            Float?
+  subescapular         Float?
+  suprailica           Float?
+  abdominal            Float?
+  coxa                 Float?
+  peitoral             Float?
+  axilarMedia          Float?
+  // Composição corporal
+  percentualGordura    Float?
+  massaGordaKg         Float?
+  massaMagraKg         Float?
+  // Massa muscular e água corporal: colunas mantidas apenas para não
+  // perder dados antigos. Foram removidas da composição corporal e não são
+  // mais expostas na API nem exibidas/editadas no frontend.
+  massaMuscularKg      Float?
+  aguaCorporalPct      Float?
+  // Gordura visceral: coluna mantida apenas para não perder dados antigos.
+  // Não é exposta na API nem exibida/editada no frontend (removida da
+  // composição corporal a pedido do nutricionista).
+  gorduraVisceral      Float?
+  tmbKcal              Float?
+  percentualMassaMagra Float?
+  rcq                  Float?
+  somaDobras           Float?
+  // Densidade corporal (g/cm³), calculada automaticamente (ver
+  // backend/src/utils/composicao.ts). Exige migração do Prisma.
+  densidadeCorporal    Float?
+  cmbDireito           Float?
+  cmbEsquerdo          Float?
+  mediaCmb             Float?
+  ambDireito           Float?
+  ambEsquerdo          Float?
+  mediaAmb             Float?
+  agbDireito           Float?
+  agbEsquerdo          Float?
+  mediaAgb             Float?
+  observacoes          String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  files   File[]
+
+  @@index([studentId, data])
+}
+
+model MealPlan {
+  id                String      @id @default(cuid())
+  studentId         String
+  titulo            String
+  dataCriacao       DateTime    @default(now())
+  dataValidade      DateTime?
+  status            StatusPlano @default(ATIVO)
+  orientacoesGerais String?
+  recomendacoes     String?
+  substituicoes     String?
+  observacoes       String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  meals   Meal[]
+
+  @@index([studentId, status])
+}
+
+model Meal {
+  id         String   @id @default(cuid())
+  mealPlanId String
+  nome       String
+  horario    String
+  ordem      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  mealPlan MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  foods    Food[]
+
+  @@index([mealPlanId, ordem])
+}
+
+model Food {
+  id          String   @id @default(cuid())
+  mealId      String
+  nome        String
+  quantidade  Float
+  unidade     String
+  observacoes String?
+  ordem       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@index([mealId, ordem])
+}
+
+model File {
+  id              String         @id @default(cuid())
+  studentId       String
+  assessmentId    String?
+  uploadedById    String?
+  titulo          String
+  descricao       String?
+  tipo            TipoArquivo
+  categoriaFoto   CategoriaFoto?
+  data            DateTime       @default(now())
+  caminho         String
+  nomeOriginal    String
+  mimeType        String
+  tamanhoBytes    Int
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  student       Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assessment    Assessment?   @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+  uploadedBy    Nutritionist? @relation("NutritionistFiles", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([studentId, data])
+}
+
+model Settings {
+  id              String   @id @default(cuid())
+  nutritionistId  String   @unique
+  nomeProfissional String?
+  crn             String?
+  telefone        String?
+  email           String?
+  fotoUrl         String?
+  logoUrl         String?
+  dadosPdf        String?
+  rodape          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  nutritionist Nutritionist @relation(fields: [nutritionistId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  email     String
+  tipo      TipoReset
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, expiresAt])
+}
