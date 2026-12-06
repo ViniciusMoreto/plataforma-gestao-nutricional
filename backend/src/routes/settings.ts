@@ -9,6 +9,8 @@ export const settingsRouter = Router();
 const settingsSchema = z.object({
   nomeProfissional: z.string().trim().optional(),
   crn: z.string().trim().optional(),
+  nomeClinica: z.string().trim().optional(),
+  endereco: z.string().trim().optional(),
   telefone: z.string().trim().optional(),
   email: z.string().trim().email("Informe um e-mail válido.").optional(),
   fotoUrl: z.string().trim().optional(),
@@ -25,7 +27,7 @@ settingsRouter.get("/", async (req, res, next) => {
     res.json(
       settings ?? {
         nutritionistId: req.user!.id,
-        nomeProfissional: null, crn: null, telefone: null, email: null,
+        nomeProfissional: null, crn: null, nomeClinica: null, endereco: null, telefone: null, email: null,
         fotoUrl: null, logoUrl: null, dadosPdf: null, rodape: null,
       },
     );

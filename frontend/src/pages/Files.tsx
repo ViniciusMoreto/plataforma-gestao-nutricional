@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast'
 import { formatDate, formatFileSize } from '../lib/format'
 
 const CATEGORIES = ['Avaliação', 'Exame', 'Plano alimentar', 'Foto de evolução', 'Receita', 'Outro']
+const PHOTO_CATEGORIES = ['Frente', 'Lado', 'Costas', 'Outro']
 
 export default function Files() {
   const [files, setFiles] = useState<FileItem[]>([])
@@ -19,8 +20,13 @@ export default function Files() {
   const [studentId, setStudentId] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [type, setType] = useState('PDF')
-  const [category, setCategory] = useState(CATEGORIES[0])
+  const [type, setType] = useState<'PDF' | 'IMAGE' | 'DOCUMENT'>('PDF')
+  // Categoria da foto (só quando type=IMAGE) e categoria do documento
+  // (só quando não é foto): antes, um único campo servia para os dois e
+  // a categoria do documento era descartada — e uma foto recebia
+  // categoriaFoto=OUTRA mesmo com "Frente" selecionado.
+  const [photoCategory, setPhotoCategory] = useState(PHOTO_CATEGORIES[0])
+  const [documentCategory, setDocumentCategory] = useState(CATEGORIES[0])
   const [file, setFile] = useState<File | null>(null)
   const [formError, setFormError] = useState('')
   const [uploading, setUploading] = useState(false)
@@ -54,15 +60,15 @@ export default function Files() {
     if (!studentId) { setFormError('Selecione o aluno.'); return }
     if (title.trim().length < 3) { setFormError('Informe um título para o arquivo.'); return }
     if (!file) { setFormError('Selecione um arquivo (PDF ou imagem).'); return }
-    const form = new FormData()
-    form.append('file', file)
-    form.append('title', title.trim())
-    form.append('description', description.trim())
-    form.append('type', type)
-    form.append('category', category)
     setUploading(true)
     try {
-      await filesApi.upload(studentId, form)
+      // O mapeamento para o formato do backend (campo "arquivo", titulo,
+      // tipo PLANO/DOCUMENTO/FOTO, categoriaFoto, categoriaDocumento)
+      // vive em filesApi.upload.
+      await filesApi.upload(studentId, {
+        title: title.trim(), description: description.trim(), type,
+        category: photoCategory, documentCategory, file,
+      })
       toast('Arquivo enviado com sucesso.', 'success')
       setShowForm(false); setTitle(''); setDescription(''); setFile(null)
       await load()
@@ -121,14 +127,20 @@ export default function Files() {
               </div>
               <div className="field"><label htmlFor="title">Título <span className="req">*</span></label><input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Exame de sangue — janeiro" required /></div>
               <div className="field"><label htmlFor="type">Tipo</label>
-                <select id="type" value={type} onChange={(e) => setType(e.target.value)}>
+                <select id="type" value={type} onChange={(e) => setType(e.target.value as 'PDF' | 'IMAGE' | 'DOCUMENT')}>
                   <option value="PDF">PDF</option><option value="IMAGE">Imagem</option><option value="DOCUMENT">Documento</option>
                 </select>
               </div>
               <div className="field"><label htmlFor="category">Categoria</label>
-                <select id="category" value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+                {type === 'IMAGE' ? (
+                  <select id="category" value={photoCategory} onChange={(e) => setPhotoCategory(e.target.value)}>
+                    {PHOTO_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                ) : (
+                  <select id="category" value={documentCategory} onChange={(e) => setDocumentCategory(e.target.value)}>
+                    {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                )}
               </div>
               <div className="field full"><label htmlFor="description">Descrição</label><textarea id="description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
               <div className="field full"><label htmlFor="file">Arquivo (PDF ou imagem) <span className="req">*</span></label><input id="file" type="file" accept=".pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required />{file ? <span className="hint">{file.name} — {formatFileSize(file.size)}</span> : null}</div>

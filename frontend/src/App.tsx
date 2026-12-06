@@ -41,7 +41,11 @@ function RequireAuth({ children, role }: { children: ReactNode; role?: 'NUTRITIO
 
 function HomeRedirect() {
   const { user } = useAuth()
-  if (!user) return <Navigate to="/login" replace />
+  const location = useLocation()
+  if (!user) {
+    // Rota desconhecida: mantém o contexto do aluno quando o caminho é /aluno/*.
+    return <Navigate to={location.pathname.startsWith('/aluno') ? '/aluno/login' : '/login'} replace />
+  }
   return <Navigate to={user.role === 'NUTRITIONIST' ? '/' : '/aluno'} replace />
 }
 

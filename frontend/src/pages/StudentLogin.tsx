@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../components/Toast'
@@ -11,9 +11,14 @@ export default function StudentLogin() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const { loginStudent, loading } = useAuth()
+  const { user, loginStudent, loading } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
+
+  // Já autenticado: vai direto para a área certa.
+  useEffect(() => {
+    if (user) navigate(user.role === 'NUTRITIONIST' ? '/' : '/aluno', { replace: true })
+  }, [user, navigate])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

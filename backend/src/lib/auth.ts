@@ -62,6 +62,32 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   }
 }
 
+/**
+ * Como `authenticate`, mas aceita o JWT também por query string (`?token=...`).
+ * Uso restrito ao endpoint de download de arquivo (GET /files/:id/download):
+ * links <img src> e <a href> não enviam cabeçalho Authorization, então o
+ * token precisa ir na URL. O token passa pela MESMA verificação (validarToken)
+ * e tem o MESMO 401 quando ausente/inválido/expirado. Não usar em outras rotas.
+ */
+export function authenticateWithQueryToken(req: Request, _res: Response, next: NextFunction): void {
+  try {
+    const header = req.headers.authorization;
+    if (header?.startsWith("Bearer ")) {
+      req.user = validarToken(header.slice("Bearer ".length).trim());
+      next();
+      return;
+    }
+    const queryToken = req.query.token;
+    if (typeof queryToken !== "string" || !queryToken) {
+      throw new AppError("Autenticação necessária.", 401);
+    }
+    req.user = validarToken(queryToken);
+    next();
+  } catch (err) {
+    next(err instanceof AppError ? err : new AppError("Token inválido ou expirado.", 401));
+  }
+}
+
 /** Exige um dos papéis informados (após authenticate). */
 export function requireRole(...roles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {

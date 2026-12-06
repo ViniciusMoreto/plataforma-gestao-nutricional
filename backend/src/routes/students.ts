@@ -19,6 +19,7 @@ const createStudentSchema = z.object({
   sexo: z.enum(["MASCULINO", "FEMININO", "OUTRO"]),
   alturaCm: z.number().positive("A altura deve ser maior que zero.").optional(),
   observacoes: z.string().trim().optional(),
+  objetivo: z.string().trim().optional(),
   fotoUrl: z.string().trim().optional(),
   status: z.enum(["ATIVO", "INATIVO"]).optional().default("ATIVO"),
   /** Senha de acesso do aluno; se omitida, uma senha temporária é gerada. */
@@ -33,6 +34,7 @@ const updateStudentSchema = z.object({
   sexo: z.enum(["MASCULINO", "FEMININO", "OUTRO"]).optional(),
   alturaCm: z.number().positive().nullable().optional(),
   observacoes: z.string().trim().nullable().optional(),
+  objetivo: z.string().trim().nullable().optional(),
   fotoUrl: z.string().trim().nullable().optional(),
   status: z.enum(["ATIVO", "INATIVO"]).optional(),
   senha: z.string().min(8, "A senha deve ter ao menos 8 caracteres.").optional(),
@@ -47,7 +49,10 @@ const updateMeSchema = z.object({
 function publicStudent(s: {
   id: string; nomeCompleto: string; email: string; telefone: string | null;
   dataNascimento: Date; sexo: string; alturaCm: number | null; observacoes: string | null;
+  objetivo: string | null;
   fotoUrl: string | null; status: string; createdAt: Date; updatedAt: Date;
+  /** Data da avaliação mais recente do aluno (só na listagem GET /). */
+  lastAssessmentAt?: Date | null;
 }) {
   return { ...s };
 }
@@ -97,8 +102,12 @@ studentsRouter.get("/", requireNutritionist, async (req, res, next) => {
           : {}),
       },
       orderBy: { nomeCompleto: "asc" },
+      include: { assessments: { orderBy: { data: "desc" }, take: 1, select: { data: true } } },
     });
-    res.json(students.map(publicStudent));
+    res.json(students.map(({ assessments, ...s }) => publicStudent({
+      ...s,
+      lastAssessmentAt: assessments[0]?.data ?? null,
+    })));
   } catch (err) {
     next(err);
   }

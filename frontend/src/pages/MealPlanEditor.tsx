@@ -26,6 +26,10 @@ export default function MealPlanEditor() {
   const [meals, setMeals] = useState<Meal[]>([newMeal()])
   const [guidelines, setGuidelines] = useState('')
   const [substitutions, setSubstitutions] = useState('')
+  // Recomendações/observações não têm campo nesta tela, mas existem no
+  // backend: são lidas e devolvidas no save para não sumirem ao recarregar.
+  const [recommendations, setRecommendations] = useState('')
+  const [planNotes, setPlanNotes] = useState('')
   const { toast } = useToast()
   const navigate = useNavigate()
 
@@ -40,6 +44,7 @@ export default function MealPlanEditor() {
           setValidFrom(p.validFrom?.slice(0, 10) ?? ''); setValidUntil(p.validUntil?.slice(0, 10) ?? '')
           setMeals(p.meals.length ? p.meals : [newMeal()])
           setGuidelines(p.guidelines ?? ''); setSubstitutions(p.substitutions ?? '')
+          setRecommendations(p.recommendations ?? ''); setPlanNotes(p.notes ?? '')
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Não foi possível carregar o plano.')
@@ -56,7 +61,7 @@ export default function MealPlanEditor() {
     e.preventDefault()
     setError('')
     if (!studentId) { setError('Selecione o aluno.'); return }
-    if (title.trim().length < 3) { setError('Informe um título para o plano.'); return }
+    if (title.trim().length < 2) { setError('Informe um título para o plano.'); return }
     if (meals.some((m) => !m.name.trim())) { setError('Todas as refeições precisam de um nome (ex.: Café da manhã).'); return }
     if (meals.some((m) => m.foods.some((f) => !f.name.trim() || !f.quantity || f.quantity <= 0))) { setError('Todos os alimentos precisam de nome e quantidade maior que zero.'); return }
     const payload: MealPlanInput = {
@@ -64,6 +69,7 @@ export default function MealPlanEditor() {
       validFrom: validFrom || null, validUntil: validUntil || null,
       meals: meals.map((m) => ({ ...m, foods: m.foods.map((f) => ({ ...f, quantity: Number(f.quantity) })) })),
       guidelines: guidelines.trim() || undefined, substitutions: substitutions.trim() || undefined,
+      recommendations: recommendations.trim() || undefined, notes: planNotes.trim() || undefined,
     }
     setSaving(true)
     try {

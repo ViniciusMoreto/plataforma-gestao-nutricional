@@ -57,8 +57,12 @@ export default function Students() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setFormError('')
-    if (form.name.trim().length < 3) { setFormError('Informe o nome completo do aluno.'); return }
+    if (form.name.trim().length < 2) { setFormError('Informe o nome completo do aluno.'); return }
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) { setFormError('Informe um e-mail válido.'); return }
+    // Data de nascimento e sexo são obrigatórios no backend — sem eles o
+    // cadastro volta com "Required" mesmo com o resto preenchido.
+    if (!form.birthDate) { setFormError('Informe a data de nascimento do aluno.'); return }
+    if (!form.gender) { setFormError('Selecione o sexo do aluno.'); return }
     if (!editing && (!form.password || form.password.length < 8)) { setFormError('Defina uma senha inicial com ao menos 8 caracteres — é ela que o aluno usará para entrar.'); return }
     if (form.password && form.password.length < 8) { setFormError('A nova senha deve ter ao menos 8 caracteres.'); return }
     setSaving(true)
@@ -129,8 +133,8 @@ export default function Students() {
               <div className="field"><label htmlFor="f-email">E-mail <span className="req">*</span></label><input id="f-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /><span className="hint">Login do aluno.</span></div>
               <div className="field"><label htmlFor="f-password">{editing ? 'Nova senha (opcional)' : 'Senha inicial do aluno *'}</label><input id="f-password" type="password" autoComplete="new-password" value={form.password ?? ''} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={editing ? 'Deixe em branco para manter' : 'Mínimo de 8 caracteres'} /><span className="hint">Compartilhe essa senha com o aluno com segurança.</span></div>
               <div className="field"><label htmlFor="f-phone">Telefone</label><input id="f-phone" value={form.phone ?? ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="(00) 00000-0000" /></div>
-              <div className="field"><label htmlFor="f-birth">Data de nascimento</label><input id="f-birth" type="date" value={form.birthDate ?? ''} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} /></div>
-              <div className="field"><label htmlFor="f-gender">Sexo</label><select id="f-gender" value={form.gender ?? ''} onChange={(e) => setForm({ ...form, gender: e.target.value })}><option value="">Selecionar…</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option><option value="Outro">Outro</option></select></div>
+              <div className="field"><label htmlFor="f-birth">Data de nascimento <span className="req">*</span></label><input id="f-birth" type="date" value={form.birthDate ?? ''} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} required /></div>
+              <div className="field"><label htmlFor="f-gender">Sexo <span className="req">*</span></label><select id="f-gender" value={form.gender ?? ''} onChange={(e) => setForm({ ...form, gender: e.target.value })} required><option value="">Selecionar…</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option><option value="Outro">Outro</option></select></div>
               <div className="field full"><label htmlFor="f-goal">Objetivo</label><input id="f-goal" value={form.goal ?? ''} onChange={(e) => setForm({ ...form, goal: e.target.value })} placeholder="Ex.: perda de peso, ganho de massa muscular" /></div>
               <div className="field full"><label htmlFor="f-notes">Observações</label><textarea id="f-notes" rows={3} value={form.notes ?? ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
               <label className="checkbox-row"><input type="checkbox" checked={form.active ?? true} onChange={(e) => setForm({ ...form, active: e.target.checked })} /> Aluno ativo</label>

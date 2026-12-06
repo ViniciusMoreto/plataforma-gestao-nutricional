@@ -21,7 +21,7 @@ export default function StudentPhotos() {
   }, [toast])
 
   const photos = useMemo(() => files.filter((f) => {
-    const isImage = f.type === 'IMAGE' || /\.(jpe?g|png|webp|gif)$/i.test(f.fileName ?? '')
+    const isImage = f.type === 'FOTO' || /\.(jpe?g|png|webp|gif)$/i.test(f.fileName ?? '')
     if (!isImage) return false
     if (categoryFilter && f.category !== categoryFilter) return false
     return true

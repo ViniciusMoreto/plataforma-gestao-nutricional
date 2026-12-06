@@ -35,7 +35,7 @@ export default function Setup() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
-    if (name.trim().length < 3) { setError('Informe o nome completo.'); return }
+    if (name.trim().length < 2) { setError('Informe o nome completo.'); return }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError('Informe um e-mail válido.'); return }
     if (password.length < 8) { setError('A senha deve ter ao menos 8 caracteres.'); return }
     if (password !== confirm) { setError('As senhas não coincidem.'); return }

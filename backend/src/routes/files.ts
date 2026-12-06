@@ -3,7 +3,7 @@ import path from "path";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
-import { assertOwnStudent, authenticate } from "../lib/auth";
+import { assertOwnStudent, authenticate, authenticateWithQueryToken } from "../lib/auth";
 import { absoluteUploadPath, deleteUploadFile, relativeUploadPath, upload } from "../lib/upload";
 import { validateParams } from "../middleware/validate";
 import { AppError } from "../middleware/errorHandler";
@@ -17,15 +17,19 @@ const metadataSchema = z.object({
   descricao: z.string().trim().optional(),
   tipo: z.enum(["PLANO", "DOCUMENTO", "FOTO"]),
   categoriaFoto: z.enum(["FRENTE", "COSTAS", "LATERAL", "OUTRA"]).optional(),
+  /** Categoria do documento (ex.: Avaliação, Exame, Receita). Texto livre, opcional; não afeta o fluxo de fotos. */
+  categoriaDocumento: z.string().trim().optional(),
   data: z.coerce.date().optional(),
   studentId: z.string().min(1, "Informe o aluno."),
   assessmentId: z.string().optional(),
 });
 
-filesRouter.use(authenticate);
+// Autenticação por rota (não global neste router): o download usa
+// authenticateWithQueryToken (?token=...), as demais usam authenticate
+// (Authorization: Bearer). Nenhuma outra rota aceita token por query.
 
 /** Lista arquivos de um aluno. Aluno só lista os próprios. */
-filesRouter.get("/", async (req, res, next) => {
+filesRouter.get("/", authenticate, async (req, res, next) => {
   try {
     const studentId = typeof req.query.studentId === "string" ? req.query.studentId : undefined;
     if (req.user!.role === "ALUNO") {
@@ -40,7 +44,7 @@ filesRouter.get("/", async (req, res, next) => {
   }
 });
 
-filesRouter.get("/:id", validateParams(idParam), async (req, res, next) => {
+filesRouter.get("/:id", authenticate, validateParams(idParam), async (req, res, next) => {
   try {
     const file = await prisma.file.findUnique({ where: { id: req.params.id } });
     if (!file) throw new AppError("Arquivo não encontrado.", 404);
@@ -52,7 +56,7 @@ filesRouter.get("/:id", validateParams(idParam), async (req, res, next) => {
 });
 
 /** Upload de arquivo (multipart/form-data, campo "arquivo") + metadados. Apenas nutricionista envia. */
-filesRouter.post("/", (req, res, next) => {
+filesRouter.post("/", authenticate, (req, res, next) => {
   if (req.user!.role !== "NUTRICIONISTA") return next(new AppError("Acesso negado: apenas o nutricionista pode enviar arquivos.", 403));
   upload.single("arquivo")(req, res, (err: unknown) => {
     if (err) return next(err);
@@ -90,6 +94,7 @@ filesRouter.post("/", (req, res, next) => {
             descricao: dados.descricao,
             tipo: dados.tipo,
             categoriaFoto: dados.categoriaFoto,
+            categoriaDocumento: dados.categoriaDocumento,
             data: dados.data ?? new Date(),
             caminho: relativeUploadPath(req.file.filename),
             nomeOriginal: req.file.originalname,
@@ -105,8 +110,11 @@ filesRouter.post("/", (req, res, next) => {
   });
 });
 
-/** Download com checagem de permissão: nutricionista ou aluno dono. */
-filesRouter.get("/:id/download", validateParams(idParam), async (req, res, next) => {
+/** Download com checagem de permissão: nutricionista ou aluno dono.
+ * Aceita o JWT por query string (?token=...) porque <img src> e links
+ * diretos não enviam o cabeçalho Authorization — mesma verificação
+ * (validarToken) e mesmo 401. Só este endpoint aceita token por query. */
+filesRouter.get("/:id/download", authenticateWithQueryToken, validateParams(idParam), async (req, res, next) => {
   try {
     const file = await prisma.file.findUnique({ where: { id: req.params.id } });
     if (!file) throw new AppError("Arquivo não encontrado.", 404);
@@ -121,7 +129,7 @@ filesRouter.get("/:id/download", validateParams(idParam), async (req, res, next)
   }
 });
 
-filesRouter.delete("/:id", validateParams(idParam), async (req, res, next) => {
+filesRouter.delete("/:id", authenticate, validateParams(idParam), async (req, res, next) => {
   try {
     if (req.user!.role !== "NUTRICIONISTA") throw new AppError("Acesso negado: apenas o nutricionista pode excluir arquivos.", 403);
     const file = await prisma.file.findUnique({ where: { id: req.params.id } });

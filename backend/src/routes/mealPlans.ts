@@ -26,8 +26,9 @@ const mealSchema = z.object({
 const createMealPlanSchema = z.object({
   studentId: z.string().min(1, "Informe o aluno."),
   titulo: z.string().trim().min(2, "Informe o título do plano."),
+  dataInicio: z.coerce.date().optional(),
   dataValidade: z.coerce.date().optional(),
-  status: z.enum(["ATIVO", "ARQUIVADO"]).optional().default("ATIVO"),
+  status: z.enum(["ATIVO", "RASCUNHO", "ARQUIVADO"]).optional().default("ATIVO"),
   orientacoesGerais: z.string().trim().optional(),
   recomendacoes: z.string().trim().optional(),
   substituicoes: z.string().trim().optional(),
@@ -37,8 +38,9 @@ const createMealPlanSchema = z.object({
 
 const updateMealPlanSchema = z.object({
   titulo: z.string().trim().min(2).optional(),
+  dataInicio: z.coerce.date().nullable().optional(),
   dataValidade: z.coerce.date().nullable().optional(),
-  status: z.enum(["ATIVO", "ARQUIVADO"]).optional(),
+  status: z.enum(["ATIVO", "RASCUNHO", "ARQUIVADO"]).optional(),
   orientacoesGerais: z.string().trim().nullable().optional(),
   recomendacoes: z.string().trim().nullable().optional(),
   substituicoes: z.string().trim().nullable().optional(),
@@ -95,6 +97,7 @@ mealPlansRouter.post("/", requireNutritionist, validateBody(createMealPlanSchema
         data: {
           studentId: dados.studentId,
           titulo: dados.titulo,
+          dataInicio: dados.dataInicio,
           dataValidade: dados.dataValidade,
           status: dados.status,
           orientacoesGerais: dados.orientacoesGerais,

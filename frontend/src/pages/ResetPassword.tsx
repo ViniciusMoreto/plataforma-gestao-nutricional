@@ -8,6 +8,13 @@ import { BrandMark } from '../components/Brand'
 export default function ResetPassword() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
+  // O link de recuperação carrega o tipo (?tipo=ALUNO) desde o
+  // forgot-password — sem ele o aluno cairia no login do nutricionista.
+  // O backend não envia e-mail nesta versão: o link que o nutricionista/
+  // aluno receber (ou o token do log em dev) deve ser
+  // /reset-password?token=...&tipo=ALUNO para alunos.
+  const tipo = params.get('tipo') === 'ALUNO' ? 'ALUNO' as const : 'NUTRICIONISTA' as const
+  const loginPath = tipo === 'ALUNO' ? '/aluno/login' : '/login'
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
@@ -25,7 +32,7 @@ export default function ResetPassword() {
     try {
       await authApi.resetPassword({ token, password })
       toast('Senha redefinida com sucesso. Faça login com a nova senha.', 'success')
-      navigate('/login')
+      navigate(loginPath)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível redefinir a senha. O link pode ter expirado.')
     } finally {
@@ -56,7 +63,7 @@ export default function ResetPassword() {
             {submitting ? 'Redefinindo…' : 'Redefinir senha'}
           </button>
         </form>
-        <div className="auth-links"><Link to="/login"><Icon name="arrowLeft" size={14} /> Voltar para o login</Link></div>
+        <div className="auth-links"><Link to={loginPath}><Icon name="arrowLeft" size={14} /> Voltar para o login</Link></div>
       </div>
     </div>
   )

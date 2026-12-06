@@ -143,19 +143,24 @@ export default function AssessmentForm() {
     if (!date) { setError('Informe a data da avaliação.'); return }
     const w = num(weight)
     if (w === null || w <= 0 || w > 400) { setError('Informe um peso válido (kg).'); return }
+    // Altura OBRIGATÓRIA: o backend dá 400 sem ela (IMC e TMB dependem
+    // da altura) — sem altura a avaliação não pode ser salva.
     const h = num(height)
-    if (h !== null && (h <= 0 || h > 250)) { setError('Informe uma altura válida (cm).'); return }
+    if (h === null || h <= 0 || h > 250) { setError('Informe uma altura válida (cm). A altura é obrigatória para calcular o IMC e a TMB.'); return }
+    // Circunferências e dobras: envia null nos campos vazios para que, na
+    // edição, limpar um valor realmente o apague (omitir manteria o antigo).
     const circumferences: Circumferences = {}
-    CIRC_FIELDS.forEach(({ key }) => { const v = num(circ[key] ?? ''); if (v !== null) circumferences[key] = v })
+    CIRC_FIELDS.forEach(({ key }) => { circumferences[key] = num(circ[key] ?? '') })
     const skinfolds: Skinfolds = {}
-    SKIN_FIELDS.forEach(({ key }) => { const v = num(skin[key] ?? ''); if (v !== null) skinfolds[key] = v })
+    SKIN_FIELDS.forEach(({ key }) => { skinfolds[key] = num(skin[key] ?? '') })
     // A composição corporal é calculada no servidor a partir dos dados
     // brutos; enviamos apenas o valor manual (bioimpedância). Os calculados
-    // (inclusive a densidade corporal) não são digitados.
+    // (inclusive a densidade corporal) não são digitados. Na edição,
+    // limpar o % manual envia null para voltar à estimativa por dobras.
     const payload: AssessmentInput = {
       studentId, date, weight: w, height: h,
       bmi: bmi ?? undefined,
-      bodyFatPct: num(bodyFatPct) ?? undefined,
+      bodyFatPct: isEdit ? num(bodyFatPct) : (num(bodyFatPct) ?? undefined),
       circumferences, skinfolds, notes: notes.trim() || undefined,
     }
     setSaving(true)
@@ -175,10 +180,10 @@ export default function AssessmentForm() {
 
   if (loading) return <Loading label="Carregando avaliação…" />
 
-  const numField = (label: string, value: string, onChange: (v: string) => void, unit: string, fieldId: string, step = '0.1') => (
+  const numField = (label: string, value: string, onChange: (v: string) => void, unit: string, fieldId: string, step = '0.1', required = false) => (
     <div className="field" key={fieldId}>
-      <label htmlFor={fieldId}>{unit ? `${label} (${unit})` : label}</label>
-      <input id={fieldId} type="number" inputMode="decimal" step={step} min="0" value={value} onChange={(e) => onChange(e.target.value)} placeholder="—" />
+      <label htmlFor={fieldId}>{unit ? `${label} (${unit})` : label}{required ? <span className="req"> *</span> : null}</label>
+      <input id={fieldId} type="number" inputMode="decimal" step={step} min="0" value={value} onChange={(e) => onChange(e.target.value)} placeholder="—" required={required} />
     </div>
   )
 
@@ -203,8 +208,8 @@ export default function AssessmentForm() {
               </select>
             </div>
             <div className="field"><label htmlFor="date">Data da avaliação <span className="req">*</span></label><input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></div>
-            {numField('Peso', weight, setWeight, 'kg', 'weight')}
-            {numField('Altura', height, setHeight, 'cm', 'height')}
+            {numField('Peso', weight, setWeight, 'kg', 'weight', '0.1', true)}
+            {numField('Altura', height, setHeight, 'cm', 'height', '0.1', true)}
           </div>
           <div className="card" style={{ marginTop: 14, background: 'var(--accent-soft)' }}>
             <b>IMC calculado: {bmi ? `${bmi.toFixed(1)} kg/m² — ${bmiCategory(bmi)}` : 'informe peso e altura para calcular'}</b>
