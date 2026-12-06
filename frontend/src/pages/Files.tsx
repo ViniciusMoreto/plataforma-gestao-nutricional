@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { filesApi, studentsApi, ApiError, type FileItem, type Student } from '../lib/api'
 import { Loading } from '../components/Loading'
@@ -153,7 +154,7 @@ export default function Files() {
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         {filtered.length === 0 ? (
-          <EmptyState icon="📁" title="Nenhum arquivo encontrado" description={files.length === 0 ? 'Envie o primeiro arquivo para um aluno.' : 'Ajuste os filtros.'} />
+          <EmptyState icon={<Icon name="folder" />} title="Nenhum arquivo encontrado" description={files.length === 0 ? 'Envie o primeiro arquivo para um aluno.' : 'Ajuste os filtros.'} />
         ) : (
           <div className="table-wrap"><table className="table">
             <thead><tr><th>Título</th><th>Aluno</th><th>Categoria</th><th>Tipo</th><th>Tamanho</th><th>Enviado em</th><th></th></tr></thead>

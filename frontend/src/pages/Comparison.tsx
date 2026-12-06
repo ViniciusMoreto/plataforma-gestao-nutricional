@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -100,7 +101,7 @@ export default function Comparison() {
       </div>
       <div className="page-head no-print">
         <div><h1>Comparação de avaliações</h1><p>Compare duas avaliações quaisquer de um mesmo aluno.</p></div>
-        {result ? <button type="button" className="btn secondary" onClick={() => window.print()}>🖨️ Imprimir / Exportar PDF</button> : null}
+        {result ? <button type="button" className="btn secondary" onClick={() => window.print()}><Icon name="printer" size={16} /> Imprimir / Exportar PDF</button> : null}
       </div>
 
       <div className="card no-print">
@@ -129,7 +130,7 @@ export default function Comparison() {
       </div>
 
       {!result ? (
-        <div className="card" style={{ marginTop: 16 }}><EmptyState icon="📈" title="Selecione as avaliações para comparar" description="Escolha um aluno e duas avaliações e clique em Comparar." /></div>
+        <div className="card" style={{ marginTop: 16 }}><EmptyState icon={<Icon name="trend" />} title="Selecione as avaliações para comparar" description="Escolha um aluno e duas avaliações e clique em Comparar." /></div>
       ) : (
         <div style={{ marginTop: 16 }}>
           <div className="card">
@@ -159,14 +160,14 @@ export default function Comparison() {
               <div style={{ height: 208 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#C4E8D6" />
                     <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                     <YAxis yAxisId="left" tick={{ fontSize: 12 }} />
                     <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} domain={['auto', 'auto']} tickFormatter={(v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} />
                     <Tooltip formatter={(v, name) => (typeof v === 'number' ? (name === 'Densidade corporal' ? formatDensity(v) : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })) : String(v ?? ''))} />
-                    <Line type="monotone" yAxisId="left" dataKey="Peso" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
-                    <Line type="monotone" yAxisId="left" dataKey="% Gordura" stroke="#b45309" strokeWidth={2} dot={{ r: 3 }} />
-                    <Line type="monotone" yAxisId="right" dataKey="Densidade corporal" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" yAxisId="left" dataKey="Peso" stroke="#2E7D5B" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" yAxisId="left" dataKey="% Gordura" stroke="#5EBE97" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" yAxisId="right" dataKey="Densidade corporal" stroke="#174D38" strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -185,11 +186,11 @@ export default function Comparison() {
               <div style={{ height: 208 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={metricChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#C4E8D6" />
                     <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
                     <Tooltip formatter={(v) => (typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 2, minimumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 0 }) : String(v ?? ''))} />
-                    <Line type="monotone" dataKey="Medida" name={metricLabel} stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="Medida" name={metricLabel} stroke="#2E7D5B" strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

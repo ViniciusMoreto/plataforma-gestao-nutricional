@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { Icon } from '../components/Icons'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../components/Toast'
 import { BrandMark } from '../components/Brand'
-import { ApiError } from '../lib/api'
+import { ApiError, authApi } from '../lib/api'
 
 export default function Setup() {
   const [name, setName] = useState('')
@@ -12,9 +13,24 @@ export default function Setup() {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [alreadyDone, setAlreadyDone] = useState(false)
   const { setup, loading } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    let cancelled = false
+    authApi.setupStatus()
+      .then((res) => { if (!cancelled && res.setupDone) setAlreadyDone(true) })
+      .catch(() => { /* sem conexão: deixa o formulário tentar normalmente */ })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    if (!alreadyDone) return
+    const timer = window.setTimeout(() => navigate('/login'), 3000)
+    return () => window.clearTimeout(timer)
+  }, [alreadyDone, navigate])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -40,9 +56,13 @@ export default function Setup() {
       <div className="auth-card">
         <div className="brand"><BrandMark /><span>NutriGestão<small>Gestão Nutricional</small></span></div>
         <h1>Primeiro acesso</h1>
-        <p className="lead">Crie a conta única do nutricionista administrador. Esta etapa só pode ser feita uma vez.</p>
+        {alreadyDone ? (
+          <div className="form-success" role="status">A conta do nutricionista já foi criada. Você será levado para o login.</div>
+        ) : (
+          <p className="lead">Crie a conta única do nutricionista administrador. Esta etapa só pode ser feita uma vez.</p>
+        )}
         {error ? <div className="form-error" role="alert">{error}</div> : null}
-        <form onSubmit={submit} noValidate>
+        {alreadyDone ? null : (<form onSubmit={submit} noValidate>
           <div className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
             <div className="field">
               <label htmlFor="name">Nome completo <span className="req">*</span></label>
@@ -64,8 +84,8 @@ export default function Setup() {
           <button type="submit" className="btn block" disabled={submitting || loading} style={{ marginTop: 18 }}>
             {submitting ? 'Criando conta…' : 'Criar conta do nutricionista'}
           </button>
-        </form>
-        <div className="auth-links"><Link to="/login">← Voltar para o login</Link></div>
+        </form>)}
+        <div className="auth-links"><Link to="/login"><Icon name="arrowLeft" size={14} /> Voltar para o login</Link></div>
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { assessmentsApi, filesApi, mealPlansApi, studentsApi, type Assessment, type FileItem, type MealPlan, type Student } from '../lib/api'
@@ -25,7 +26,7 @@ export default function StudentHome() {
   }, [toast])
 
   if (loading) return <Loading label="Carregando sua área…" />
-  if (!student) return <div className="card"><EmptyState icon="👤" title="Perfil não encontrado" description="Não conseguimos carregar o seu perfil. Tente entrar novamente." /></div>
+  if (!student) return <div className="card"><EmptyState icon={<Icon name="user" />} title="Perfil não encontrado" description="Não conseguimos carregar o seu perfil. Tente entrar novamente." /></div>
 
   const sorted = [...assessments].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
   const last = sorted[sorted.length - 1]
@@ -36,16 +37,16 @@ export default function StudentHome() {
     <div>
       <div className="page-head">
         <div>
-          <h1>Olá, {user?.name?.split(' ')[0] ?? student.name.split(' ')[0]} 👋</h1>
+          <h1>Olá, {user?.name?.split(' ')[0] ?? student.name.split(' ')[0]}</h1>
           <p>Bem-vindo(a) à sua área de acompanhamento nutricional.</p>
         </div>
       </div>
 
       <div className="grid cols-4">
-        <StatCard label="Último peso" value={formatKg(last?.weight)} hint={last ? `Avaliação de ${formatDate(last.date)}` : 'Sem avaliações'} icon="⚖️" />
-        <StatCard label="IMC" value={bmi ? bmi.toFixed(1) : '—'} hint={bmiCategory(bmi)} icon="📏" />
-        <StatCard label="% Gordura" value={formatPct(last?.bodyFatPct)} hint="Última avaliação" icon="📊" />
-        <StatCard label="Avaliações" value={String(assessments.length)} hint="Total registradas" icon="📋" />
+        <StatCard label="Último peso" value={formatKg(last?.weight)} hint={last ? `Avaliação de ${formatDate(last.date)}` : 'Sem avaliações'} icon={<Icon name="scale" />} />
+        <StatCard label="IMC" value={bmi ? bmi.toFixed(1) : '—'} hint={bmiCategory(bmi)} icon={<Icon name="ruler" />} />
+        <StatCard label="% Gordura" value={formatPct(last?.bodyFatPct)} hint="Última avaliação" icon={<Icon name="chart" />} />
+        <StatCard label="Avaliações" value={String(assessments.length)} hint="Total registradas" icon={<Icon name="clipboard" />} />
       </div>
 
       <div className="grid cols-2" style={{ marginTop: 16 }}>
@@ -57,7 +58,7 @@ export default function StudentHome() {
               <div className="btn-row"><Link className="btn secondary" to="/aluno/avaliacoes">Ver todas as avaliações</Link><Link className="btn secondary" to="/aluno/evolucao">Ver evolução</Link></div>
             </>
           ) : (
-            <EmptyState icon="📏" title="Nenhuma avaliação ainda" description="Sua primeira avaliação aparecerá aqui assim que for registrada pelo seu nutricionista." />
+            <EmptyState icon={<Icon name="ruler" />} title="Nenhuma avaliação ainda" description="Sua primeira avaliação aparecerá aqui assim que for registrada pelo seu nutricionista." />
           )}
         </div>
 
@@ -69,7 +70,7 @@ export default function StudentHome() {
               <div className="btn-row"><Link className="btn" to="/aluno/plano">Ver meu plano</Link></div>
             </>
           ) : (
-            <EmptyState icon="🍽️" title="Nenhum plano ativo" description="Quando seu nutricionista publicar um plano alimentar, ele aparecerá aqui." />
+            <EmptyState icon={<Icon name="meal" />} title="Nenhum plano ativo" description="Quando seu nutricionista publicar um plano alimentar, ele aparecerá aqui." />
           )}
         </div>
       </div>
@@ -77,7 +78,7 @@ export default function StudentHome() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Documentos recentes</h3>
         {files.length === 0 ? (
-          <EmptyState icon="📁" title="Nenhum documento" description="Exames e documentos enviados pelo seu nutricionista aparecerão aqui." />
+          <EmptyState icon={<Icon name="folder" />} title="Nenhum documento" description="Exames e documentos enviados pelo seu nutricionista aparecerão aqui." />
         ) : (
           files.slice(0, 5).map((f) => (
             <div key={f.id} className="list-row">

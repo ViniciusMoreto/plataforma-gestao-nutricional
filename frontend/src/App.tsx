@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { NutritionistLayout, StudentLayout } from './components/Layout'
 import Login from './pages/Login'
+import StudentLogin from './pages/StudentLogin'
 import Setup from './pages/Setup'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -28,7 +29,10 @@ import StudentFiles from './pages/StudentFiles'
 function RequireAuth({ children, role }: { children: ReactNode; role?: 'NUTRITIONIST' | 'STUDENT' }) {
   const { user } = useAuth()
   const location = useLocation()
-  if (!user) return <Navigate to="/login" state={{ from: location }} replace />
+  if (!user) {
+    const loginPath = location.pathname.startsWith('/aluno') ? '/aluno/login' : '/login'
+    return <Navigate to={loginPath} state={{ from: location }} replace />
+  }
   if (role && user.role !== role) {
     return <Navigate to={user.role === 'NUTRITIONIST' ? '/' : '/aluno'} replace />
   }
@@ -45,6 +49,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/aluno/login" element={<StudentLogin />} />
       <Route path="/setup" element={<Setup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />

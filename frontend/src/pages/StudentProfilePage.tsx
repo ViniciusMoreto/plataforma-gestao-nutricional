@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { studentsApi, type Student } from '../lib/api'
 import { Loading } from '../components/Loading'
@@ -18,7 +19,7 @@ export default function StudentProfilePage() {
   }, [toast])
 
   if (loading) return <Loading label="Carregando seu perfil…" />
-  if (!student) return <div className="card"><EmptyState icon="👤" title="Perfil não encontrado" description="Não conseguimos carregar o seu perfil." /></div>
+  if (!student) return <div className="card"><EmptyState icon={<Icon name="user" />} title="Perfil não encontrado" description="Não conseguimos carregar o seu perfil." /></div>
 
   return (
     <div>

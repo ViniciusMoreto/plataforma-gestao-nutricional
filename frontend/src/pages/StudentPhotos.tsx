@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useMemo, useState } from 'react'
 import { filesApi, type FileItem } from '../lib/api'
 import { Loading } from '../components/Loading'
@@ -61,7 +62,7 @@ export default function StudentPhotos() {
       ) : null}
 
       {photos.length === 0 ? (
-        <div className="card"><EmptyState icon="📸" title="Nenhuma foto ainda" description="Suas fotos de evolução aparecerão aqui quando forem enviadas pelo seu nutricionista." /></div>
+        <div className="card"><EmptyState icon={<Icon name="camera" />} title="Nenhuma foto ainda" description="Suas fotos de evolução aparecerão aqui quando forem enviadas pelo seu nutricionista." /></div>
       ) : (
         <div className="photo-grid">
           {photos.map((p) => (

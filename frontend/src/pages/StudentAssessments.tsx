@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { assessmentsApi, type Assessment } from '../lib/api'
 import { Loading } from '../components/Loading'
@@ -65,10 +66,10 @@ export default function StudentAssessments() {
     <div>
       <div className="page-head">
         <div><h1>Minhas Avaliações</h1><p>{assessments.length} avaliação(ões) registrada(s).</p></div>
-        <button type="button" className="btn secondary no-print" onClick={() => window.print()}>🖨️ Imprimir / Exportar PDF</button>
+        <button type="button" className="btn secondary no-print" onClick={() => window.print()}><Icon name="printer" size={16} /> Imprimir / Exportar PDF</button>
       </div>
       {assessments.length === 0 ? (
-        <div className="card"><EmptyState icon="📏" title="Nenhuma avaliação ainda" description="Sua primeira avaliação aparecerá aqui assim que for registrada pelo seu nutricionista." /></div>
+        <div className="card"><EmptyState icon={<Icon name="ruler" />} title="Nenhuma avaliação ainda" description="Sua primeira avaliação aparecerá aqui assim que for registrada pelo seu nutricionista." /></div>
       ) : (
         assessments.map((a) => {
           const bmi = a.bmi ?? calcBmi(a.weight, a.height)

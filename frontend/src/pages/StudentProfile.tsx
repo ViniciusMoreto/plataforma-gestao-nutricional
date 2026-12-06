@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -42,7 +43,7 @@ export default function StudentProfile() {
   }, [id, toast])
 
   if (loading) return <Loading label="Carregando perfil do aluno…" />
-  if (!student) return <div className="card"><EmptyState icon="👤" title="Aluno não encontrado" description="O aluno pode ter sido excluído." action={<Link className="btn" to="/alunos">Voltar para alunos</Link>} /></div>
+  if (!student) return <div className="card"><EmptyState icon={<Icon name="user" />} title="Aluno não encontrado" description="O aluno pode ter sido excluído." action={<Link className="btn" to="/alunos">Voltar para alunos</Link>} /></div>
 
   const sorted = [...assessments].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
   const last = sorted[sorted.length - 1]
@@ -130,7 +131,7 @@ export default function StudentProfile() {
         <div className="card">
           <h2>Avaliações ({assessments.length})</h2>
           {assessments.length === 0 ? (
-            <EmptyState icon="📏" title="Nenhuma avaliação" description="Registre a primeira avaliação deste aluno." action={<Link className="btn" to={`/avaliacoes/nova?studentId=${student.id}`}>Nova avaliação</Link>} />
+            <EmptyState icon={<Icon name="ruler" />} title="Nenhuma avaliação" description="Registre a primeira avaliação deste aluno." action={<Link className="btn" to={`/avaliacoes/nova?studentId=${student.id}`}>Nova avaliação</Link>} />
           ) : (
             <div className="table-wrap"><table className="table">
               <thead><tr><th>Data</th><th>Peso</th><th>IMC</th><th>% Gordura</th><th>RCQ</th><th></th></tr></thead>
@@ -146,16 +147,16 @@ export default function StudentProfile() {
       {tab === 'evolution' && (
         <>
         <ChartCard title="Evolução do peso e da gordura corporal" subtitle={sorted.length < 2 ? 'São necessárias ao menos 2 avaliações para traçar a evolução.' : `${sorted.length} avaliações no período.`}>
-          {sorted.length === 0 ? <EmptyState icon="📈" title="Sem dados de evolução" description="Registre avaliações para acompanhar a evolução." /> : (
+          {sorted.length === 0 ? <EmptyState icon={<Icon name="trend" />} title="Sem dados de evolução" description="Registre avaliações para acompanhar a evolução." /> : (
             <div style={{ height: 208 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#C4E8D6" />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="Peso" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Gordura" stroke="#b45309" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Peso" stroke="#2E7D5B" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Gordura" stroke="#5EBE97" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -172,15 +173,15 @@ export default function StudentProfile() {
             </select>
           </div>
           <p className="sub print-only">Medida: {METRIC_OPTIONS.find((m) => m.key === chartMetric)?.label ?? ''}</p>
-          {sorted.length === 0 ? <EmptyState icon="📈" title="Sem dados de evolução" description="Registre avaliações para acompanhar a evolução." /> : (
+          {sorted.length === 0 ? <EmptyState icon={<Icon name="trend" />} title="Sem dados de evolução" description="Registre avaliações para acompanhar a evolução." /> : (
             <div style={{ height: 208 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={sorted.map((a) => ({ date: formatDate(a.date), Medida: getMetric(a, chartMetric) }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#C4E8D6" />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
                   <Tooltip formatter={(v) => (typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 2, minimumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 0 }) : String(v ?? ''))} />
-                  <Line type="monotone" dataKey="Medida" name={METRIC_OPTIONS.find((m) => m.key === chartMetric)?.label ?? 'Medida'} stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Medida" name={METRIC_OPTIONS.find((m) => m.key === chartMetric)?.label ?? 'Medida'} stroke="#2E7D5B" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -193,7 +194,7 @@ export default function StudentProfile() {
         <div className="card">
           <h2>Plano alimentar</h2>
           {plans.length === 0 ? (
-            <EmptyState icon="🍽️" title="Nenhum plano alimentar" description="Crie um plano alimentar para este aluno." action={<Link className="btn" to={`/planos/novo?studentId=${student.id}`}>Criar plano</Link>} />
+            <EmptyState icon={<Icon name="meal" />} title="Nenhum plano alimentar" description="Crie um plano alimentar para este aluno." action={<Link className="btn" to={`/planos/novo?studentId=${student.id}`}>Criar plano</Link>} />
           ) : (
             plans.map((p) => (
               <div key={p.id} className="list-row">
@@ -210,7 +211,7 @@ export default function StudentProfile() {
         <div className="card">
           <h2>Fotos e documentos ({files.length})</h2>
           {files.length === 0 ? (
-            <EmptyState icon="📁" title="Nenhum arquivo" description="Envie fotos e documentos na página de Arquivos." action={<Link className="btn" to="/arquivos">Ir para Arquivos</Link>} />
+            <EmptyState icon={<Icon name="folder" />} title="Nenhum arquivo" description="Envie fotos e documentos na página de Arquivos." action={<Link className="btn" to="/arquivos">Ir para Arquivos</Link>} />
           ) : (
             files.map((f) => (
               <div key={f.id} className="list-row">
@@ -227,7 +228,7 @@ export default function StudentProfile() {
           <h2>Histórico</h2>
           <p className="sub">Linha do tempo das avaliações e dos planos do aluno.</p>
           {assessments.length === 0 && plans.length === 0 ? (
-            <EmptyState icon="🕘" title="Sem histórico" description="Avaliações e planos aparecerão aqui em ordem cronológica." />
+            <EmptyState icon={<Icon name="clock" />} title="Sem histórico" description="Avaliações e planos aparecerão aqui em ordem cronológica." />
           ) : (
             [...assessments.map((a) => ({ date: a.date, label: `Avaliação — ${formatKg(a.weight)}${a.bodyFatPct ? ` • ${formatPct(a.bodyFatPct)} de gordura` : ''}`, key: `a-${a.id}` })),
               ...plans.map((p) => ({ date: p.createdAt, label: `Plano alimentar criado — ${p.title}`, key: `p-${p.id}` }))]

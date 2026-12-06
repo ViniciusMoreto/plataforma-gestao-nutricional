@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { mealPlansApi, type MealPlan } from '../lib/api'
 import { Loading } from '../components/Loading'
@@ -24,7 +25,7 @@ export default function StudentMealPlan() {
     return (
       <div>
         <div className="page-head"><div><h1>Meu Plano</h1><p>Seu plano alimentar atual.</p></div></div>
-        <div className="card"><EmptyState icon="🍽️" title="Nenhum plano alimentar" description="Seu nutricionista ainda não publicou um plano alimentar para você." /></div>
+        <div className="card"><EmptyState icon={<Icon name="meal" />} title="Nenhum plano alimentar" description="Seu nutricionista ainda não publicou um plano alimentar para você." /></div>
       </div>
     )
   }
@@ -37,7 +38,7 @@ export default function StudentMealPlan() {
       </div>
       <div className="page-head no-print">
         <div><h1>{active.title}</h1><p>{active.validUntil ? `Válido até ${formatDate(active.validUntil)}` : 'Sem validade definida'} • {active.meals.length} refeições</p></div>
-        <button type="button" className="btn secondary" onClick={() => window.print()}>🖨️ Imprimir / Exportar PDF</button>
+        <button type="button" className="btn secondary" onClick={() => window.print()}><Icon name="printer" size={16} /> Imprimir / Exportar PDF</button>
       </div>
 
       {plans.length > 1 ? (

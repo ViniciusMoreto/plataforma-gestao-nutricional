@@ -40,6 +40,16 @@ function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+/** Informa se o primeiro acesso já foi feito, sem expor nenhum dado. */
+authRouter.get("/setup-status", async (_req, res, next) => {
+  try {
+    const existente = await prisma.nutritionist.findFirst();
+    res.json({ setupDone: !!existente });
+  } catch (err) {
+    next(err);
+  }
+});
+
 /** Cria o nutricionista único. Recusa se já existir um. */
 authRouter.post("/setup", validateBody(setupSchema), async (req, res, next) => {
   try {

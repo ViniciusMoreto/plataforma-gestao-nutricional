@@ -5,13 +5,13 @@ import { useToast } from '../components/Toast'
 import { BrandMark } from '../components/Brand'
 import { ApiError } from '../lib/api'
 
+/** Login exclusivo do nutricionista. O login do aluno fica em /aluno/login. */
 export default function Login() {
-  const [tab, setTab] = useState<'NUTRITIONIST' | 'STUDENT'>('NUTRITIONIST')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const { loginNutritionist, loginStudent, loading } = useAuth()
+  const { loginNutritionist, loading } = useAuth()
   const { toast } = useToast()
   const navigate = useNavigate()
 
@@ -21,15 +21,9 @@ export default function Login() {
     if (!email.trim() || !password) { setError('Informe e-mail e senha.'); return }
     setSubmitting(true)
     try {
-      if (tab === 'NUTRITIONIST') {
-        await loginNutritionist(email.trim(), password)
-        toast('Bem-vindo(a) de volta!', 'success')
-        navigate('/')
-      } else {
-        await loginStudent(email.trim(), password)
-        toast('Bem-vindo(a) de volta!', 'success')
-        navigate('/aluno')
-      }
+      await loginNutritionist(email.trim(), password)
+      toast('Bem-vindo(a) de volta!', 'success')
+      navigate('/')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'E-mail ou senha inválidos. Verifique e tente novamente.')
     } finally {
@@ -43,12 +37,7 @@ export default function Login() {
       <div className="auth-card">
         <div className="brand"><BrandMark /><span>NutriGestão<small>Gestão Nutricional</small></span></div>
         <h1>Entrar na plataforma</h1>
-        <p className="lead">Acesse com a sua conta de nutricionista ou de aluno.</p>
-
-        <div className="tabs" role="tablist" aria-label="Tipo de conta">
-          <button type="button" role="tab" aria-selected={tab === 'NUTRITIONIST'} className={`tab${tab === 'NUTRITIONIST' ? ' active' : ''}`} onClick={() => { setTab('NUTRITIONIST'); setError('') }}>Nutricionista</button>
-          <button type="button" role="tab" aria-selected={tab === 'STUDENT'} className={`tab${tab === 'STUDENT' ? ' active' : ''}`} onClick={() => { setTab('STUDENT'); setError('') }}>Aluno</button>
-        </div>
+        <p className="lead">Acesse com a sua conta de nutricionista.</p>
 
         {error ? <div className="form-error" role="alert">{error}</div> : null}
         <form onSubmit={submit} noValidate>
@@ -63,12 +52,11 @@ export default function Login() {
             </div>
           </div>
           <button type="submit" className="btn block" disabled={busy} style={{ marginTop: 18 }}>
-            {busy ? 'Entrando…' : tab === 'NUTRITIONIST' ? 'Entrar como nutricionista' : 'Entrar como aluno'}
+            {busy ? 'Entrando…' : 'Entrar como nutricionista'}
           </button>
         </form>
         <div className="auth-links">
           <Link to="/forgot-password">Esqueci minha senha</Link>
-          {tab === 'NUTRITIONIST' ? <Link to="/setup">Primeiro acesso? Criar conta do nutricionista</Link> : null}
         </div>
       </div>
     </div>

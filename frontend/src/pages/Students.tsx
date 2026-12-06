@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { studentsApi, ApiError, type Student, type StudentInput } from '../lib/api'
@@ -80,6 +81,16 @@ export default function Students() {
     }
   }
 
+  const copyStudentLoginLink = async () => {
+    const url = `${window.location.origin}/aluno/login`
+    try {
+      await navigator.clipboard.writeText(url)
+      toast('Link copiado! Envie ao aluno para ele entrar na área do aluno.', 'success')
+    } catch {
+      toast(`Não foi possível copiar automaticamente. O link é: ${url}`, 'error')
+    }
+  }
+
   const confirmDelete = async () => {
     if (!toDelete) return
     setDeleting(true)
@@ -101,7 +112,10 @@ export default function Students() {
     <div>
       <div className="page-head">
         <div><h1>Alunos</h1><p>{students.length} aluno(s) cadastrado(s).</p></div>
-        <button type="button" className="btn" onClick={openCreate}>+ Novo aluno</button>
+        <div className="btn-row">
+          <button type="button" className="btn secondary" onClick={copyStudentLoginLink}><Icon name="link" size={16} /> Link de login do aluno</button>
+          <button type="button" className="btn" onClick={openCreate}><Icon name="plus" size={16} /> Novo aluno</button>
+        </div>
       </div>
 
       {showForm ? (
@@ -130,7 +144,7 @@ export default function Students() {
       ) : null}
 
       <div className="toolbar">
-        <label className="search">🔍<input aria-label="Buscar aluno por nome" placeholder="Buscar por nome ou e-mail…" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        <label className="search"><Icon name="search" size={18} /><input aria-label="Buscar aluno por nome" placeholder="Buscar por nome ou e-mail…" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
         <select className="input" aria-label="Filtrar por status" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
           <option value="ALL">Todos</option><option value="ACTIVE">Ativos</option><option value="INACTIVE">Inativos</option>
         </select>
@@ -138,7 +152,7 @@ export default function Students() {
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         {filtered.length === 0 ? (
-          <EmptyState icon="👥" title={students.length === 0 ? 'Nenhum aluno cadastrado' : 'Nenhum aluno encontrado'} description={students.length === 0 ? 'Cadastre o primeiro aluno para começar o acompanhamento.' : 'Ajuste a busca ou o filtro.'} action={students.length === 0 ? <button type="button" className="btn" onClick={openCreate}>Cadastrar primeiro aluno</button> : undefined} />
+          <EmptyState icon={<Icon name="users" />} title={students.length === 0 ? 'Nenhum aluno cadastrado' : 'Nenhum aluno encontrado'} description={students.length === 0 ? 'Cadastre o primeiro aluno para começar o acompanhamento.' : 'Ajuste a busca ou o filtro.'} action={students.length === 0 ? <button type="button" className="btn" onClick={openCreate}>Cadastrar primeiro aluno</button> : undefined} />
         ) : (
           <div className="table-wrap">
             <table className="table">

@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { assessmentsApi, studentsApi, type Assessment, type Student } from '../lib/api'
@@ -65,7 +66,7 @@ export default function Assessments() {
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         {filtered.length === 0 ? (
-          <EmptyState icon="📏" title="Nenhuma avaliação encontrada" description={assessments.length === 0 ? 'Registre a primeira avaliação para começar o acompanhamento.' : 'Nenhuma avaliação para o aluno selecionado.'} action={<Link className="btn" to="/avaliacoes/nova">Nova avaliação</Link>} />
+          <EmptyState icon={<Icon name="ruler" />} title="Nenhuma avaliação encontrada" description={assessments.length === 0 ? 'Registre a primeira avaliação para começar o acompanhamento.' : 'Nenhuma avaliação para o aluno selecionado.'} action={<Link className="btn" to="/avaliacoes/nova">Nova avaliação</Link>} />
         ) : (
           <div className="table-wrap"><table className="table">
             <thead><tr><th>Data</th><th>Aluno</th><th>Peso</th><th>IMC</th><th>% Gordura</th><th>Densidade corporal</th><th>RCQ</th><th></th></tr></thead>

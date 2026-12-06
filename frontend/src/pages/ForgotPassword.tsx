@@ -1,9 +1,13 @@
+import { Icon } from '../components/Icons'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { authApi, ApiError } from '../lib/api'
 import { BrandMark } from '../components/Brand'
 
 export default function ForgotPassword() {
+  const [params] = useSearchParams()
+  const tipo = params.get('tipo') === 'ALUNO' ? 'ALUNO' as const : 'NUTRICIONISTA' as const
+  const backTo = tipo === 'ALUNO' ? '/aluno/login' : '/login'
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
@@ -15,7 +19,7 @@ export default function ForgotPassword() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError('Informe um e-mail válido.'); return }
     setSubmitting(true)
     try {
-      await authApi.forgotPassword({ email: email.trim() })
+      await authApi.forgotPassword({ email: email.trim(), tipo })
       setSent(true)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível enviar o link. Tente novamente.')
@@ -32,7 +36,7 @@ export default function ForgotPassword() {
         {sent ? (
           <>
             <div className="form-success" role="status">Se o e-mail estiver cadastrado, você receberá um link de recuperação. Verifique também a caixa de spam.</div>
-            <Link className="btn block" to="/login">Voltar para o login</Link>
+            <Link className="btn block" to={backTo}>Voltar para o login</Link>
           </>
         ) : (
           <>
@@ -47,7 +51,7 @@ export default function ForgotPassword() {
                 {submitting ? 'Enviando…' : 'Enviar link de recuperação'}
               </button>
             </form>
-            <div className="auth-links"><Link to="/login">← Voltar para o login</Link></div>
+            <div className="auth-links"><Link to={backTo}><Icon name="arrowLeft" size={14} /> Voltar para o login</Link></div>
           </>
         )}
       </div>

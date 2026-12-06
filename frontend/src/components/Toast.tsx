@@ -1,3 +1,4 @@
+import { Icon } from './Icons'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
 type ToastKind = 'success' | 'error' | 'info'
@@ -22,7 +23,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div key={t.id} className={`toast ${t.kind}`}>
             <span style={{ flex: 1 }}>{t.message}</span>
-            <button type="button" aria-label="Fechar aviso" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}>×</button>
+            <button type="button" aria-label="Fechar aviso" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}><Icon name="x" size={16} /></button>
           </div>
         ))}
       </div>

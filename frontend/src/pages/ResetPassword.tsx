@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi, ApiError } from '../lib/api'
@@ -55,7 +56,7 @@ export default function ResetPassword() {
             {submitting ? 'Redefinindo…' : 'Redefinir senha'}
           </button>
         </form>
-        <div className="auth-links"><Link to="/login">← Voltar para o login</Link></div>
+        <div className="auth-links"><Link to="/login"><Icon name="arrowLeft" size={14} /> Voltar para o login</Link></div>
       </div>
     </div>
   )

@@ -359,6 +359,7 @@ export const authApi = {
   // setup não devolve token: só cria a conta; a sessão começa no login.
   setup: (body: { name: string; email: string; password: string }) =>
     api.post<SetupResponse>('/auth/setup', { nome: body.name, email: body.email, senha: body.password }),
+  setupStatus: () => api.get<{ setupDone: boolean }>('/auth/setup-status'),
   login: async (body: { email: string; password: string }) =>
     mapAuthResponse(
       await api.post<BackendAuthResponse>('/auth/login', { email: body.email, senha: body.password }),
@@ -367,7 +368,7 @@ export const authApi = {
     mapAuthResponse(
       await api.post<BackendAuthResponse>('/auth/login-aluno', { email: body.email, senha: body.password }),
     ),
-  forgotPassword: async (body: { email: string }) =>
+  forgotPassword: async (body: { email: string; tipo?: 'NUTRICIONISTA' | 'ALUNO' }) =>
     mapMessageResponse(await api.post<BackendMessageResponse>('/auth/forgot-password', body)),
   resetPassword: async (body: { token: string; password: string }) =>
     mapMessageResponse(

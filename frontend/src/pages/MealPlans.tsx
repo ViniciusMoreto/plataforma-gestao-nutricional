@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { mealPlansApi, studentsApi, type MealPlan, type Student } from '../lib/api'
@@ -73,7 +74,7 @@ export default function MealPlans() {
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         {filtered.length === 0 ? (
-          <EmptyState icon="🍽️" title="Nenhum plano encontrado" description={plans.length === 0 ? 'Crie o primeiro plano alimentar para um aluno.' : 'Ajuste os filtros.'} action={<Link className="btn" to="/planos/novo">Novo plano</Link>} />
+          <EmptyState icon={<Icon name="meal" />} title="Nenhum plano encontrado" description={plans.length === 0 ? 'Crie o primeiro plano alimentar para um aluno.' : 'Ajuste os filtros.'} action={<Link className="btn" to="/planos/novo">Novo plano</Link>} />
         ) : (
           <div className="table-wrap"><table className="table">
             <thead><tr><th>Plano</th><th>Aluno</th><th>Refeições</th><th>Validade</th><th>Status</th><th></th></tr></thead>

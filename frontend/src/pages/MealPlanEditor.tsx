@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { mealPlansApi, studentsApi, ApiError, type Meal, type MealPlanInput, type Student } from '../lib/api'
@@ -86,7 +87,7 @@ export default function MealPlanEditor() {
       <div className="page-head no-print">
         <div><h1>{isEdit ? 'Editar plano alimentar' : 'Novo plano alimentar'}</h1><p>Monte as refeições, os alimentos e as orientações do aluno.</p></div>
         <div className="btn-row">
-          {isEdit ? <button type="button" className="btn secondary" onClick={() => window.print()}>🖨️ Imprimir / Exportar PDF</button> : null}
+          {isEdit ? <button type="button" className="btn secondary" onClick={() => window.print()}><Icon name="printer" size={16} /> Imprimir / Exportar PDF</button> : null}
           <button type="button" className="btn secondary" onClick={() => navigate('/planos')}>Voltar</button>
         </div>
       </div>
@@ -132,7 +133,7 @@ export default function MealPlanEditor() {
                       <option value="g">g</option><option value="ml">ml</option><option value="unidade">unidade</option><option value="colher (sopa)">colher (sopa)</option><option value="colher (chá)">colher (chá)</option><option value="xícara">xícara</option><option value="fatia">fatia</option><option value="porção">porção</option>
                     </select>
                     <input aria-label="Observações do alimento" placeholder="Observações (opcional)" value={food.notes ?? ''} onChange={(e) => updateFood(mi, fi, { notes: e.target.value })} />
-                    <button type="button" className="btn ghost sm" aria-label="Remover alimento" disabled={meal.foods.length <= 1} onClick={() => updateMeal(mi, { foods: meal.foods.filter((_, j) => j !== fi) })}>✕</button>
+                    <button type="button" className="btn ghost sm" aria-label="Remover alimento" disabled={meal.foods.length <= 1} onClick={() => updateMeal(mi, { foods: meal.foods.filter((_, j) => j !== fi) })}><Icon name="x" size={16} /></button>
                   </div>
                 ))}
                 <button type="button" className="btn secondary sm no-print" onClick={() => updateMeal(mi, { foods: [...meal.foods, { name: '', quantity: 0, unit: 'g', notes: '' }] })}>+ Adicionar alimento</button>

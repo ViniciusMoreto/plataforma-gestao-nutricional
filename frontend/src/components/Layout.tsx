@@ -2,45 +2,46 @@ import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { BrandMark } from './Brand'
+import { Icon, type IconName } from './Icons'
 
-interface NavItem { to: string; label: string; icon: string; end?: boolean }
+interface NavItem { to: string; label: string; icon: IconName; end?: boolean }
 
 const NUTRI_NAV: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: '📊', end: true },
-  { to: '/alunos', label: 'Alunos', icon: '👥' },
-  { to: '/avaliacoes', label: 'Avaliações', icon: '📏' },
-  { to: '/comparacao', label: 'Comparação', icon: '📈' },
-  { to: '/planos', label: 'Planos', icon: '🍽️' },
-  { to: '/arquivos', label: 'Arquivos', icon: '📁' },
-  { to: '/fotos', label: 'Fotos', icon: '📸' },
-  { to: '/configuracoes', label: 'Configurações', icon: '⚙️' },
+  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+  { to: '/alunos', label: 'Alunos', icon: 'users' },
+  { to: '/avaliacoes', label: 'Avaliações', icon: 'ruler' },
+  { to: '/comparacao', label: 'Comparação', icon: 'trend' },
+  { to: '/planos', label: 'Planos', icon: 'meal' },
+  { to: '/arquivos', label: 'Arquivos', icon: 'folder' },
+  { to: '/fotos', label: 'Fotos', icon: 'camera' },
+  { to: '/configuracoes', label: 'Configurações', icon: 'settings' },
 ]
 
 const STUDENT_NAV: NavItem[] = [
-  { to: '/aluno', label: 'Início', icon: '🏠', end: true },
-  { to: '/aluno/perfil', label: 'Meu Perfil', icon: '👤' },
-  { to: '/aluno/avaliacoes', label: 'Minhas Avaliações', icon: '📏' },
-  { to: '/aluno/evolucao', label: 'Minha Evolução', icon: '📈' },
-  { to: '/aluno/plano', label: 'Meu Plano', icon: '🍽️' },
-  { to: '/aluno/fotos', label: 'Fotos', icon: '📸' },
-  { to: '/aluno/documentos', label: 'Documentos', icon: '📁' },
+  { to: '/aluno', label: 'Início', icon: 'home', end: true },
+  { to: '/aluno/perfil', label: 'Meu Perfil', icon: 'user' },
+  { to: '/aluno/avaliacoes', label: 'Minhas Avaliações', icon: 'ruler' },
+  { to: '/aluno/evolucao', label: 'Minha Evolução', icon: 'trend' },
+  { to: '/aluno/plano', label: 'Meu Plano', icon: 'meal' },
+  { to: '/aluno/fotos', label: 'Fotos', icon: 'camera' },
+  { to: '/aluno/documentos', label: 'Documentos', icon: 'folder' },
 ]
 
 /** Bottom-nav mobile do Space: 5 itens. */
 const NUTRI_MOBILE_NAV: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: '📊', end: true },
-  { to: '/alunos', label: 'Alunos', icon: '👥' },
-  { to: '/avaliacoes', label: 'Avaliações', icon: '📏' },
-  { to: '/comparacao', label: 'Comparação', icon: '📈' },
-  { to: '/configuracoes', label: 'Conta', icon: '⚙️' },
+  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+  { to: '/alunos', label: 'Alunos', icon: 'users' },
+  { to: '/avaliacoes', label: 'Avaliações', icon: 'ruler' },
+  { to: '/comparacao', label: 'Comparação', icon: 'trend' },
+  { to: '/configuracoes', label: 'Conta', icon: 'settings' },
 ]
 
 const STUDENT_MOBILE_NAV: NavItem[] = [
-  { to: '/aluno', label: 'Início', icon: '🏠', end: true },
-  { to: '/aluno/avaliacoes', label: 'Avaliações', icon: '📏' },
-  { to: '/aluno/evolucao', label: 'Evolução', icon: '📈' },
-  { to: '/aluno/plano', label: 'Meu plano', icon: '🍽️' },
-  { to: '/aluno/perfil', label: 'Conta', icon: '👤' },
+  { to: '/aluno', label: 'Início', icon: 'home', end: true },
+  { to: '/aluno/avaliacoes', label: 'Avaliações', icon: 'ruler' },
+  { to: '/aluno/evolucao', label: 'Evolução', icon: 'trend' },
+  { to: '/aluno/plano', label: 'Meu plano', icon: 'meal' },
+  { to: '/aluno/perfil', label: 'Conta', icon: 'user' },
 ]
 
 const ROUTE_TITLES: Array<[RegExp, string]> = [
@@ -69,8 +70,9 @@ function Shell({ nav, mobileNav, children }: { nav: NavItem[]; mobileNav: NavIte
   const location = useLocation()
   const isNutritionist = user?.role === 'NUTRITIONIST'
   const handleLogout = () => {
+    const wasStudent = user?.role === 'STUDENT'
     logout()
-    navigate('/login')
+    navigate(wasStudent ? '/aluno/login' : '/login')
   }
   return (
     <div className="app-shell">
@@ -82,12 +84,12 @@ function Shell({ nav, mobileNav, children }: { nav: NavItem[]; mobileNav: NavIte
         <nav className="nav" aria-label="Navegação principal">
           {nav.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-              <span className="ico" aria-hidden="true">{item.icon}</span>
+              <span className="ico" aria-hidden="true"><Icon name={item.icon} /></span>
               {item.label}
             </NavLink>
           ))}
           <button type="button" className="nav-link" onClick={handleLogout} style={{ background: 'none', border: 0, textAlign: 'left', width: '100%', marginTop: 8 }}>
-            <span className="ico" aria-hidden="true">🚪</span>
+            <span className="ico" aria-hidden="true"><Icon name="logout" /></span>
             Sair
           </button>
         </nav>
@@ -104,7 +106,7 @@ function Shell({ nav, mobileNav, children }: { nav: NavItem[]; mobileNav: NavIte
           <span className="brand"><BrandMark />NutriGestão</span>
           <h1 className="topbar-title">{titleFor(location.pathname, nav)}</h1>
           <div className="btn-row">
-            {isNutritionist ? <Link className="btn sm" to="/alunos">Novo aluno</Link> : null}
+            {isNutritionist ? <Link className="btn sm" to="/alunos"><Icon name="plus" size={16} /> Novo aluno</Link> : null}
             <button type="button" className="btn ghost topbar-logout" onClick={handleLogout}>Sair</button>
           </div>
         </header>
@@ -112,7 +114,7 @@ function Shell({ nav, mobileNav, children }: { nav: NavItem[]; mobileNav: NavIte
         <nav className="mobile-nav" aria-label="Navegação móvel">
           {mobileNav.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'active' : '')}>
-              <span className="ico" aria-hidden="true">{item.icon}</span>
+              <span className="ico" aria-hidden="true"><Icon name={item.icon} /></span>
               {item.label}
             </NavLink>
           ))}

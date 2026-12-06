@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -26,7 +27,7 @@ export default function Dashboard() {
   if (error || !data) {
     return (
       <div className="card">
-        <EmptyState icon="⚠️" title="Não foi possível carregar o painel" description={error} action={<button type="button" className="btn" onClick={() => window.location.reload()}>Tentar novamente</button>} />
+        <EmptyState icon={<Icon name="alert" />} title="Não foi possível carregar o painel" description={error} action={<button type="button" className="btn" onClick={() => window.location.reload()}>Tentar novamente</button>} />
       </div>
     )
   }
@@ -47,25 +48,25 @@ export default function Dashboard() {
       </div>
 
       <div className="grid cols-4">
-        <StatCard label="Total de alunos" value={String(data.totalStudents)} hint="Alunos cadastrados" icon="👥" />
-        <StatCard label="Alunos ativos" value={String(data.activeStudents)} hint="Em acompanhamento" icon="✅" />
-        <StatCard label="Alunos inativos" value={String(data.inactiveStudents)} hint="Sem acompanhamento ativo" icon="⏸️" />
-        <StatCard label="Avaliações" value={String(data.totalAssessments)} hint="Avaliações registradas" icon="📏" />
+        <StatCard label="Total de alunos" value={String(data.totalStudents)} hint="Alunos cadastrados" icon={<Icon name="users" />} />
+        <StatCard label="Alunos ativos" value={String(data.activeStudents)} hint="Em acompanhamento" icon={<Icon name="checkCircle" />} />
+        <StatCard label="Alunos inativos" value={String(data.inactiveStudents)} hint="Sem acompanhamento ativo" icon={<Icon name="pause" />} />
+        <StatCard label="Avaliações" value={String(data.totalAssessments)} hint="Avaliações registradas" icon={<Icon name="ruler" />} />
       </div>
 
       <div className="grid cols-2" style={{ marginTop: 16 }}>
         <ChartCard title="Avaliações por mês" subtitle="Quantidade de avaliações realizadas em cada mês.">
           {chartData.length === 0 ? (
-            <EmptyState icon="📊" title="Sem avaliações ainda" description="Quando você registrar avaliações, o gráfico aparecerá aqui." />
+            <EmptyState icon={<Icon name="chart" />} title="Sem avaliações ainda" description="Quando você registrar avaliações, o gráfico aparecerá aqui." />
           ) : (
             <div style={{ height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#C4E8D6" />
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Bar dataKey="Avaliações" fill="#16a34a" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Avaliações" fill="#2E7D5B" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -76,7 +77,7 @@ export default function Dashboard() {
           <h3>Avaliações recentes</h3>
           <p className="sub">Últimas avaliações registradas.</p>
           {(data.recentAssessments ?? []).length === 0 ? (
-            <EmptyState icon="📏" title="Nenhuma avaliação registrada" description="Registre a primeira avaliação de um aluno para vê-la aqui." action={<Link className="btn" to="/avaliacoes/nova">Nova avaliação</Link>} />
+            <EmptyState icon={<Icon name="ruler" />} title="Nenhuma avaliação registrada" description="Registre a primeira avaliação de um aluno para vê-la aqui." action={<Link className="btn" to="/avaliacoes/nova">Nova avaliação</Link>} />
           ) : (
             (data.recentAssessments ?? []).slice(0, 6).map((a) => (
               <div key={a.id} className="list-row">
@@ -95,7 +96,7 @@ export default function Dashboard() {
         <h3>Alunos sem avaliação há 60+ dias</h3>
         <p className="sub">Alunos ativos que precisam de uma nova avaliação.</p>
         {(data.studentsWithoutAssessment ?? []).length === 0 ? (
-          <EmptyState icon="🎉" title="Tudo em dia" description="Nenhum aluno ativo está há mais de 60 dias sem avaliação." />
+          <EmptyState icon={<Icon name="checkCircle" />} title="Tudo em dia" description="Nenhum aluno ativo está há mais de 60 dias sem avaliação." />
         ) : (
           <div className="table-wrap">
             <table className="table">

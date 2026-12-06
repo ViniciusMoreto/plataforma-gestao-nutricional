@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 interface Props {
   label: string
   value: string
   hint?: string
-  icon?: string
+  icon?: ReactNode
 }
 
 export function StatCard({ label, value, hint, icon }: Props) {

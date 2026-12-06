@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icons'
 import { useEffect, useState } from 'react'
 import { filesApi, type FileItem } from '../lib/api'
 import { Loading } from '../components/Loading'
@@ -39,7 +40,7 @@ export default function StudentFiles() {
       <div className="page-head"><div><h1>Meus Documentos</h1><p>{files.length} documento(s) disponível(is) para você.</p></div></div>
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         {files.length === 0 ? (
-          <EmptyState icon="📁" title="Nenhum documento" description="Exames e documentos enviados pelo seu nutricionista aparecerão aqui." />
+          <EmptyState icon={<Icon name="folder" />} title="Nenhum documento" description="Exames e documentos enviados pelo seu nutricionista aparecerão aqui." />
         ) : (
           <div className="table-wrap"><table className="table">
             <thead><tr><th>Documento</th><th>Categoria</th><th>Tamanho</th><th>Enviado em</th><th></th></tr></thead>
