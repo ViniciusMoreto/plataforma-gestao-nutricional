@@ -86,7 +86,7 @@ export default function Students() {
   }
 
   const copyStudentLoginLink = async () => {
-    const url = `${window.location.origin}/aluno/login`
+    const url = `${window.location.origin}/login`
     try {
       await navigator.clipboard.writeText(url)
       toast('Link copiado! Envie ao aluno para ele entrar na área do aluno.', 'success')
@@ -117,7 +117,7 @@ export default function Students() {
       <div className="page-head">
         <div><h1>Alunos</h1><p>{students.length} aluno(s) cadastrado(s).</p></div>
         <div className="btn-row">
-          <button type="button" className="btn secondary" onClick={copyStudentLoginLink}><Icon name="link" size={16} /> Link de login do aluno</button>
+          <button type="button" className="btn secondary" onClick={copyStudentLoginLink}><Icon name="link" size={16} /> Copiar link de login</button>
           <button type="button" className="btn" onClick={openCreate}><Icon name="plus" size={16} /> Novo aluno</button>
         </div>
       </div>

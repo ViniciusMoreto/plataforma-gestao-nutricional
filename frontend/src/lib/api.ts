@@ -779,6 +779,11 @@ export const authApi = {
     mapAuthResponse(
       await api.post<BackendAuthResponse>('/auth/login-aluno', { email: body.email, senha: body.password }),
     ),
+  /** Login único (nutricionista ou aluno) — POST /auth/entrar. */
+  loginUnificado: async (body: { email: string; password: string }) =>
+    mapAuthResponse(
+      await api.post<BackendAuthResponse>('/auth/entrar', { email: body.email, senha: body.password }),
+    ),
   forgotPassword: async (body: { email: string; tipo?: 'NUTRICIONISTA' | 'ALUNO' }) =>
     mapMessageResponse(await api.post<BackendMessageResponse>('/auth/forgot-password', body)),
   resetPassword: async (body: { token: string; password: string }) =>

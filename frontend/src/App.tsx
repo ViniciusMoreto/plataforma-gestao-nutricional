@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { NutritionistLayout, StudentLayout } from './components/Layout'
 import Login from './pages/Login'
-import StudentLogin from './pages/StudentLogin'
 import Setup from './pages/Setup'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -30,8 +29,7 @@ function RequireAuth({ children, role }: { children: ReactNode; role?: 'NUTRITIO
   const { user } = useAuth()
   const location = useLocation()
   if (!user) {
-    const loginPath = location.pathname.startsWith('/aluno') ? '/aluno/login' : '/login'
-    return <Navigate to={loginPath} state={{ from: location }} replace />
+    return <Navigate to="/login" state={{ from: location }} replace />
   }
   if (role && user.role !== role) {
     return <Navigate to={user.role === 'NUTRITIONIST' ? '/' : '/aluno'} replace />
@@ -41,10 +39,8 @@ function RequireAuth({ children, role }: { children: ReactNode; role?: 'NUTRITIO
 
 function HomeRedirect() {
   const { user } = useAuth()
-  const location = useLocation()
   if (!user) {
-    // Rota desconhecida: mantém o contexto do aluno quando o caminho é /aluno/*.
-    return <Navigate to={location.pathname.startsWith('/aluno') ? '/aluno/login' : '/login'} replace />
+    return <Navigate to="/login" replace />
   }
   return <Navigate to={user.role === 'NUTRITIONIST' ? '/' : '/aluno'} replace />
 }
@@ -53,7 +49,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/aluno/login" element={<StudentLogin />} />
+      {/* Link antigo de login do aluno: agora o login é único em /login. */}
+      <Route path="/aluno/login" element={<Navigate to="/login" replace />} />
       <Route path="/setup" element={<Setup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />

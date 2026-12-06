@@ -5,6 +5,8 @@ interface AuthContextValue {
   user: User | null
   token: string | null
   loading: boolean
+  /** Login único (nutricionista ou aluno) — POST /auth/entrar. */
+  login: (email: string, password: string) => Promise<User>
   loginNutritionist: (email: string, password: string) => Promise<void>
   loginStudent: (email: string, password: string) => Promise<void>
   setup: (name: string, email: string, password: string) => Promise<void>
@@ -48,13 +50,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user)
   }, [])
 
-  const loginNutritionist = useCallback(
+  const login = useCallback(
     async (email: string, password: string) => {
       setLoading(true)
       try {
-        const res = await authApi.login({ email, password })
-        if (res.user.role !== 'NUTRITIONIST') throw new Error('Esta conta não é de nutricionista.')
+        const res = await authApi.loginUnificado({ email, password })
         persist(res)
+        return res.user
       } finally {
         setLoading(false)
       }
@@ -62,18 +64,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persist],
   )
 
+  const loginNutritionist = useCallback(
+    async (email: string, password: string) => {
+      const user = await login(email, password)
+      if (user.role !== 'NUTRITIONIST') throw new Error('Esta conta não é de nutricionista.')
+    },
+    [login],
+  )
+
   const loginStudent = useCallback(
     async (email: string, password: string) => {
-      setLoading(true)
-      try {
-        const res = await authApi.loginStudent({ email, password })
-        if (res.user.role !== 'STUDENT') throw new Error('Esta conta não é de aluno.')
-        persist(res)
-      } finally {
-        setLoading(false)
-      }
+      const user = await login(email, password)
+      if (user.role !== 'STUDENT') throw new Error('Esta conta não é de aluno.')
     },
-    [persist],
+    [login],
   )
 
   const setup = useCallback(
@@ -102,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       token,
       loading,
+      login,
       loginNutritionist,
       loginStudent,
       setup,
@@ -109,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isNutritionist: user?.role === 'NUTRITIONIST',
       isStudent: user?.role === 'STUDENT',
     }),
-    [user, token, loading, loginNutritionist, loginStudent, setup, logout],
+    [user, token, loading, login, loginNutritionist, loginStudent, setup, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

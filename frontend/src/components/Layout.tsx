@@ -70,9 +70,8 @@ function Shell({ nav, mobileNav, children }: { nav: NavItem[]; mobileNav: NavIte
   const location = useLocation()
   const isNutritionist = user?.role === 'NUTRITIONIST'
   const handleLogout = () => {
-    const wasStudent = user?.role === 'STUDENT'
     logout()
-    navigate(wasStudent ? '/aluno/login' : '/login')
+    navigate('/login')
   }
   return (
     <div className="app-shell">

@@ -112,6 +112,48 @@ authRouter.post("/login-aluno", validateBody(loginSchema), async (req, res, next
 });
 
 /**
+ * Login único (nutricionista ou aluno) por e-mail/senha — um só formulário
+ * em /login. Procura primeiro o nutricionista e, se não for ele, o aluno.
+ * A mensagem de erro é sempre genérica, sem revelar se o e-mail existe
+ * nem qual tipo de conta é. Não há credencial pré-definida: o e-mail/senha
+ * do nutricionista continuam sendo os criados no primeiro acesso (/setup).
+ */
+authRouter.post("/entrar", validateBody(loginSchema), async (req, res, next) => {
+  try {
+    const { email, senha } = req.body as z.infer<typeof loginSchema>;
+    const nutritionist = await prisma.nutritionist.findUnique({ where: { email } });
+    if (nutritionist) {
+      if (!(await bcrypt.compare(senha, nutritionist.senhaHash))) {
+        throw new AppError("E-mail ou senha inválidos.", 401);
+      }
+      const token = gerarToken({ id: nutritionist.id, role: "NUTRICIONISTA", email: nutritionist.email });
+      res.json({
+        token,
+        usuario: { id: nutritionist.id, nome: nutritionist.nome, email: nutritionist.email, papel: "NUTRICIONISTA" as const },
+      });
+      return;
+    }
+    const student = await prisma.student.findUnique({
+      where: { email },
+      include: { credential: true },
+    });
+    if (!student || !student.credential || student.status !== "ATIVO") {
+      throw new AppError("E-mail ou senha inválidos.", 401);
+    }
+    if (!(await bcrypt.compare(senha, student.credential.senhaHash))) {
+      throw new AppError("E-mail ou senha inválidos.", 401);
+    }
+    const token = gerarToken({ id: student.id, role: "ALUNO", email: student.email, studentId: student.id });
+    res.json({
+      token,
+      usuario: { id: student.id, nome: student.nomeCompleto, email: student.email, papel: "ALUNO" as const },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * Recuperação de senha: gera token com expiração (1h) e o salva (hash) no banco.
  * Não há envio real de e-mail nesta versão — a resposta é sempre genérica,
  * para não revelar se o e-mail existe. Em desenvolvimento, o token é

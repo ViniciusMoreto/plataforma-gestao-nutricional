@@ -7,7 +7,9 @@ import { BrandMark } from '../components/Brand'
 export default function ForgotPassword() {
   const [params] = useSearchParams()
   const tipo = params.get('tipo') === 'ALUNO' ? 'ALUNO' as const : 'NUTRICIONISTA' as const
-  const backTo = tipo === 'ALUNO' ? '/aluno/login' : '/login'
+  // O login é único (/login) para os dois papéis; o tipo só define para
+  // qual conta o token de recuperação foi gerado (o backend precisa dele).
+  const backTo = '/login'
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)

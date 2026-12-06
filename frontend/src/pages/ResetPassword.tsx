@@ -8,13 +8,12 @@ import { BrandMark } from '../components/Brand'
 export default function ResetPassword() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
-  // O link de recuperação carrega o tipo (?tipo=ALUNO) desde o
-  // forgot-password — sem ele o aluno cairia no login do nutricionista.
-  // O backend não envia e-mail nesta versão: o link que o nutricionista/
-  // aluno receber (ou o token do log em dev) deve ser
-  // /reset-password?token=...&tipo=ALUNO para alunos.
-  const tipo = params.get('tipo') === 'ALUNO' ? 'ALUNO' as const : 'NUTRICIONISTA' as const
-  const loginPath = tipo === 'ALUNO' ? '/aluno/login' : '/login'
+  // O link de recuperação pode carregar ?tipo=ALUNO (links antigos), mas
+  // o login é único (/login) para os dois papéis, então o redirecionamento
+  // após redefinir é sempre para /login. O backend não envia e-mail nesta
+  // versão: o link que o nutricionista/aluno receber (ou o token do log em
+  // dev) deve ser /reset-password?token=...&tipo=ALUNO para alunos.
+  const loginPath = '/login'
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState('')

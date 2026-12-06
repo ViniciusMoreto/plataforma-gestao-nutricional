@@ -95,6 +95,9 @@ O endpoint `/api/auth/setup` só funciona enquanto não existir nenhum nutricion
 2. Defina a variável de ambiente `VITE_API_URL` apontando para a URL pública do backend (ex.: a URL do serviço no Render/Railway).
 3. Build Command: `npm run build`. Output Directory: `dist`.
 4. Faça o deploy.
+5. O arquivo `frontend/vercel.json` já vem com o rewrite de SPA (`/(.*)` → `/index.html`), para que links diretos como `/login` e `/setup` abram o app em vez de darem 404. Não remova esse arquivo.
+
+Login único: nutricionista e aluno entram pelo mesmo formulário em `/login` (POST `/api/auth/entrar` descobre o tipo de conta pelo e-mail). O primeiro acesso (`/setup`, só por URL direta) cria a conta do nutricionista; não há credencial pré-definida.
 
 ### Backend + PostgreSQL — Render ou Railway
 
