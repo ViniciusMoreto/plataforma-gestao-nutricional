@@ -189,6 +189,7 @@ model MealPlan {
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   meals   Meal[]
+  files   File[]
 
   @@index([studentId, status])
 }
@@ -228,6 +229,7 @@ model File {
   id              String         @id @default(cuid())
   studentId       String
   assessmentId    String?
+  mealPlanId      String?
   uploadedById    String?
   titulo          String
   descricao       String?
@@ -244,6 +246,7 @@ model File {
 
   student       Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
   assessment    Assessment?   @relation(fields: [assessmentId], references: [id], onDelete: SetNull)
+  mealPlan      MealPlan?     @relation(fields: [mealPlanId], references: [id], onDelete: SetNull)
   uploadedBy    Nutritionist? @relation("NutritionistFiles", fields: [uploadedById], references: [id], onDelete: SetNull)
 
   @@index([studentId, data])

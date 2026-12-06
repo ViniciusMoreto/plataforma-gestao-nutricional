@@ -587,6 +587,8 @@ export interface FileItem {
   category: string
   /** Categoria do documento (categoriaDocumento), só para não-fotos. */
   documentCategory?: string
+  /** Plano alimentar ao qual o arquivo está anexado (anexo de plano). */
+  mealPlanId?: string | null
   fileName: string
   mimeType?: string
   size?: number
@@ -596,14 +598,16 @@ export interface FileItem {
 export interface FileUploadInput {
   title: string
   description?: string
-  /** Valores da tela: PDF | IMAGE | DOCUMENT. */
-  type: 'PDF' | 'IMAGE' | 'DOCUMENT'
+  /** Valores da tela: PDF | IMAGE | DOCUMENT | PLANO (anexo de plano). */
+  type: 'PDF' | 'IMAGE' | 'DOCUMENT' | 'PLANO'
   /** Categoria da foto (Frente/Lado/Costas/Outro), só quando type=IMAGE. */
   category?: string
   /** Categoria do documento (Avaliação/Exame/...), só quando não é foto. */
   documentCategory?: string
   file: File
   assessmentId?: string
+  /** Plano alimentar ao qual o arquivo é anexado (foto/PDF do plano). */
+  mealPlanId?: string
 }
 
 // ---------------------------------------------------------------------------
@@ -627,6 +631,7 @@ type RawFile = {
   type?: string
   categoriaFoto?: string | null
   categoriaDocumento?: string | null
+  mealPlanId?: string | null
   category?: string
   caminho?: string
   nomeOriginal?: string
@@ -663,6 +668,7 @@ function mapFile(raw: RawFile): FileItem {
     type: raw.tipo ?? raw.type ?? '',
     category: photoCategory || raw.categoriaDocumento || raw.category || '',
     documentCategory: raw.categoriaDocumento ?? undefined,
+    mealPlanId: raw.mealPlanId ?? undefined,
     fileName: raw.nomeOriginal ?? raw.fileName ?? '',
     mimeType: raw.mimeType,
     size: raw.tamanhoBytes ?? raw.size,
@@ -671,7 +677,9 @@ function mapFile(raw: RawFile): FileItem {
 }
 
 function buildFileFormData(studentId: string, input: FileUploadInput): FormData {
-  const tipo = input.type === 'IMAGE' ? 'FOTO' : 'DOCUMENTO'
+  // PLANO (anexo de plano em PDF) vai como tipo PLANO; imagem vai como FOTO;
+  // PDF/DOCUMENTO genéricos vão como DOCUMENTO (comportamento anterior).
+  const tipo = input.type === 'IMAGE' ? 'FOTO' : input.type === 'PLANO' ? 'PLANO' : 'DOCUMENTO'
   const form = new FormData()
   form.append('arquivo', input.file)
   form.append('titulo', input.title.trim())
@@ -685,6 +693,7 @@ function buildFileFormData(studentId: string, input: FileUploadInput): FormData 
   }
   form.append('studentId', studentId)
   if (input.assessmentId) form.append('assessmentId', input.assessmentId)
+  if (input.mealPlanId) form.append('mealPlanId', input.mealPlanId)
   return form
 }
 
@@ -891,6 +900,9 @@ export const filesApi = {
   },
   upload: async (studentId: string, input: FileUploadInput) =>
     mapFile(await api.upload<RawFile>(`/files?studentId=${encodeURIComponent(studentId)}`, buildFileFormData(studentId, input))),
+  /** Arquivos anexados a um plano alimentar (?mealPlanId=). */
+  listByMealPlan: async (mealPlanId: string) =>
+    (await api.get<RawFile[]>(`/files?mealPlanId=${encodeURIComponent(mealPlanId)}`)).map(mapFile),
   download: (id: string) => api.download(`/files/${id}/download`),
   downloadUrl: (id: string) => api.downloadUrl(`/files/${id}/download`),
   remove: (id: string) => api.delete<void>(`/files/${id}`),

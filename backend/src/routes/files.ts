@@ -22,19 +22,29 @@ const metadataSchema = z.object({
   data: z.coerce.date().optional(),
   studentId: z.string().min(1, "Informe o aluno."),
   assessmentId: z.string().optional(),
+  /** Plano alimentar ao qual o arquivo é anexado (foto/PDF do plano). */
+  mealPlanId: z.string().optional(),
 });
 
 // Autenticação por rota (não global neste router): o download usa
 // authenticateWithQueryToken (?token=...), as demais usam authenticate
 // (Authorization: Bearer). Nenhuma outra rota aceita token por query.
 
-/** Lista arquivos de um aluno. Aluno só lista os próprios. */
+/** Lista arquivos de um aluno (filtro opcional ?mealPlanId=). Aluno só lista os próprios. */
 filesRouter.get("/", authenticate, async (req, res, next) => {
   try {
     const studentId = typeof req.query.studentId === "string" ? req.query.studentId : undefined;
+    const mealPlanId = typeof req.query.mealPlanId === "string" ? req.query.mealPlanId : undefined;
     if (req.user!.role === "ALUNO") {
       const ownId = req.user!.studentId!;
-      res.json(await prisma.file.findMany({ where: { studentId: ownId }, orderBy: { data: "desc" } }));
+      res.json(await prisma.file.findMany({ where: { studentId: ownId, ...(mealPlanId ? { mealPlanId } : {}) }, orderBy: { data: "desc" } }));
+      return;
+    }
+    if (mealPlanId) {
+      const plan = await prisma.mealPlan.findUnique({ where: { id: mealPlanId } });
+      if (!plan) throw new AppError("Plano alimentar não encontrado.", 404);
+      if (studentId && plan.studentId !== studentId) throw new AppError("O plano não pertence a este aluno.", 400);
+      res.json(await prisma.file.findMany({ where: { mealPlanId, ...(studentId ? { studentId } : {}) }, orderBy: { data: "desc" } }));
       return;
     }
     if (!studentId) throw new AppError("Informe o aluno (studentId).", 400);
@@ -85,10 +95,18 @@ filesRouter.post("/", authenticate, (req, res, next) => {
             throw new AppError("Avaliação não encontrada para este aluno.", 404);
           }
         }
+        if (dados.mealPlanId) {
+          const plan = await prisma.mealPlan.findUnique({ where: { id: dados.mealPlanId } });
+          if (!plan || plan.studentId !== dados.studentId) {
+            deleteUploadFile(relativeUploadPath(req.file.filename));
+            throw new AppError("Plano alimentar não encontrado para este aluno.", 404);
+          }
+        }
         const file = await prisma.file.create({
           data: {
             studentId: dados.studentId,
             assessmentId: dados.assessmentId,
+            mealPlanId: dados.mealPlanId,
             uploadedById: req.user!.id,
             titulo: dados.titulo,
             descricao: dados.descricao,

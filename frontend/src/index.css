@@ -37,10 +37,12 @@
   --shadow: 0 1px 3px rgba(7, 29, 22, 0.08);
   --shadow-lg: 0 12px 32px rgba(7, 29, 22, 0.14);
   --sidebar-w: 256px;
+  color-scheme: light;
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --bg: #071D16;
     --surface: #0E3B2E;
     --surface2: #174D38;
@@ -77,7 +79,17 @@ body { margin: 0; background: var(--bg); overflow-x: hidden; color: var(--text);
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 button { font: inherit; cursor: pointer; }
-input, select, textarea { font: inherit; color: var(--text); }
+/* Base de TODOS os controles (não só os de dentro de .field): sem ela,
+   inputs fora de .field — como os da linha de alimento — caíam no estilo
+   padrão do navegador (fundo branco) com o texto claro do tema escuro,
+   ficando quase invisíveis. O color-scheme acima faz os controles nativos
+   (date, time, select, file) renderizarem no tema certo. */
+input, select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; width: 100%; }
+input::placeholder, textarea::placeholder { color: var(--dim); opacity: 0.85; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #5EBE97; outline-offset: 0; border-color: #2E7D5B; }
+input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; border: 0; background: transparent; accent-color: var(--accent2); }
+input[type="file"] { padding: 8px 10px; cursor: pointer; }
+input:disabled, select:disabled, textarea:disabled { opacity: 0.6; }
 img { max-width: 100%; }
 
 /* ---------- Layout ---------- */
@@ -246,9 +258,38 @@ details.section summary::after { content: "▾"; color: var(--dim); }
 .compare-photos figure { margin: 0; }
 .compare-photos img { width: 100%; height: 320px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
 .compare-photos figcaption { font-size: 13px; color: var(--dim); margin-top: 6px; text-align: center; }
-.meal-block { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.meal-block { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; background: var(--surface); }
 .meal-block h4 { margin: 0 0 10px; }
-.food-row { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+.meal-block-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.meal-block-head .field { flex: 1 1 160px; }
+.meal-block-head .field:first-child { flex: 2 1 220px; }
+.meal-block-head .btn { flex-shrink: 0; }
+/* Linha de alimento: cada controle tem rótulo visível (.food-field) e
+   recebe o estilo base de input (fundo/cor/borda do tema) — antes os
+   inputs soltos em .food-row não tinham regra nenhuma e ficavam brancos
+   com texto claro no modo escuro. */
+.food-row { display: grid; grid-template-columns: 2fr 0.8fr 1fr 2fr auto; gap: 10px; margin-bottom: 10px; align-items: end; }
+.food-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.food-field > label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); }
+.food-field input, .food-field select { width: 100%; min-width: 0; }
+.food-row .btn { flex-shrink: 0; }
+/* Anexos do plano (foto/PDF): grade de cartões com miniatura ou ícone. */
+.attach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+.attach-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
+.attach-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--surface2); }
+.attach-card .attach-icon { display: grid; place-items: center; padding: 20px 12px; background: var(--surface2); color: var(--accent2); }
+.attach-card .attach-meta { padding: 10px 12px; font-size: 13px; min-width: 0; }
+.attach-card .attach-meta b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attach-card .attach-meta span { color: var(--dim); font-size: 12px; }
+.attach-card .attach-actions { display: flex; gap: 6px; padding: 0 12px 12px; flex-wrap: wrap; }
+.attach-pending { border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface); }
+.attach-pending .grow { flex: 1; min-width: 0; }
+.attach-pending .grow b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+.attach-pending .grow span { font-size: 12px; color: var(--dim); }
+.attach-drop { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--border); border-radius: 12px; padding: 14px; background: var(--surface); cursor: pointer; flex-wrap: wrap; }
+.attach-drop:hover { border-color: var(--accent2); }
+.attach-drop input[type="file"] { border: 0; background: transparent; padding: 0; width: auto; flex: 1; min-width: 200px; }
+.attach-drop .hint { font-size: 13px; color: var(--dim); }
 .print-only { display: none; }
 
 /* ---------- Dark-mode adjustments ---------- */
@@ -288,6 +329,8 @@ details.section summary::after { content: "▾"; color: var(--dim); }
   .form-grid, .form-grid.cols-3, .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
   .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .food-row { grid-template-columns: 1fr 1fr; }
+  .food-row .food-field:first-child, .food-row .food-field:nth-child(4) { grid-column: span 2; }
+  .food-row .btn { grid-column: span 2; justify-self: end; }
   .compare-photos { grid-template-columns: 1fr; }
   .mobile-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #0E3B2E; border-top: 1px solid #071D16; z-index: 60; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); }
   .mobile-nav a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px; font-size: 10.5px; font-weight: 700; color: #A9DCC6; }
