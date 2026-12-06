@@ -104,7 +104,7 @@ O endpoint `/api/auth/setup` só funciona enquanto não existir nenhum nutricion
    - `DATABASE_URL` — URL do PostgreSQL criado
    - `JWT_SECRET` — gere um valor longo e aleatório (não reutilize o de desenvolvimento)
    - `PORT` — conforme o provedor (o Render injeta a porta automaticamente)
-4. Build Command: `npm install && npx prisma generate && npm run build`.
+4. Build Command: `npm install --include=dev && npx prisma generate && npm run build`. O `--include=dev` é obrigatório no Render: sem ele, o `npm install` pula as devDependencies (`typescript`, `@types/*`) e o `tsc` falha com `Cannot find name 'fs'`, `Could not find a declaration file for module 'express'` etc.
 5. Start Command: `npx prisma migrate deploy && npm start`.
 6. Faça o deploy e copie a URL pública do serviço para usar como `VITE_API_URL` no frontend.
 

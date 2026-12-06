@@ -80,13 +80,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (name: string, email: string, password: string) => {
       setLoading(true)
       try {
-        const res = await authApi.setup({ name, email, password })
-        persist(res)
+        // O backend não devolve token no setup: só cria a conta.
+        // Não persiste sessão aqui; o usuário entra em seguida pelo login.
+        await authApi.setup({ name, email, password })
       } finally {
         setLoading(false)
       }
     },
-    [persist],
+    [],
   )
 
   const logout = useCallback(() => {

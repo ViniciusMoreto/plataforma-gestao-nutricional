@@ -26,11 +26,22 @@ async function handleResponse<T>(res: Response): Promise<T> {
     data = text
   }
   if (!res.ok) {
-    const msg =
-      (data && typeof data === 'object' && ('message' in data || 'error' in data)
-        ? String((data as Record<string, unknown>).message ?? (data as Record<string, unknown>).error)
-        : null) || `Erro ${res.status}: ${res.statusText}`
-    throw new ApiError(res.status, msg)
+    const record =
+      data && typeof data === 'object' ? (data as Record<string, unknown>) : null
+    // O backend responde erros como { erro: "...", detalhes?: [{ campo, mensagem }] }.
+    // Quando há detalhes de validação (zod), exibe a primeira mensagem de detalhe.
+    const detalhes = record?.detalhes
+    let msg: string | null = null
+    if (Array.isArray(detalhes) && detalhes.length > 0) {
+      const first = detalhes[0] as Record<string, unknown> | undefined
+      if (first && typeof first.mensagem === 'string') msg = first.mensagem
+    }
+    if (!msg) {
+      const raw =
+        record?.erro ?? record?.message ?? record?.error
+      if (typeof raw === 'string' && raw) msg = raw
+    }
+    throw new ApiError(res.status, msg || `Erro ${res.status}: ${res.statusText}`)
   }
   return data as T
 }
@@ -93,6 +104,50 @@ export interface User {
 export interface AuthResponse {
   token: string
   user: User
+}
+
+// ---------------------------------------------------------------------------
+// Formato bruto da API de autenticação (backend, em português) e mapeamento
+// para os tipos do frontend (em inglês). O backend devolve:
+//   login/login-aluno -> { token, usuario: { id, nome, email, papel } }
+//   setup            -> { nutricionista: { id, nome, email, crn } } (sem token)
+//   forgot/reset/change-password -> { mensagem: "..." }
+// ---------------------------------------------------------------------------
+export interface BackendUsuario {
+  id: string
+  nome: string
+  email: string
+  papel: 'NUTRICIONISTA' | 'ALUNO'
+}
+
+export interface BackendAuthResponse {
+  token: string
+  usuario: BackendUsuario
+}
+
+export interface SetupResponse {
+  nutricionista: { id: string; nome: string; email: string; crn?: string | null }
+}
+
+interface BackendMessageResponse {
+  mensagem?: string
+  message?: string
+}
+
+function mapAuthResponse(raw: BackendAuthResponse): AuthResponse {
+  return {
+    token: raw.token,
+    user: {
+      id: raw.usuario.id,
+      name: raw.usuario.nome,
+      email: raw.usuario.email,
+      role: raw.usuario.papel === 'NUTRICIONISTA' ? 'NUTRITIONIST' : 'STUDENT',
+    },
+  }
+}
+
+function mapMessageResponse(raw: BackendMessageResponse): { message: string } {
+  return { message: raw.mensagem ?? raw.message ?? '' }
 }
 
 export interface Student {
@@ -299,18 +354,32 @@ export interface DashboardData {
 // Endpoints — exatamente os definidos pela API
 // ---------------------------------------------------------------------------
 export const authApi = {
+  // Envia os campos em português que o backend (zod) exige e mapeia a
+  // resposta { token, usuario } para o AuthResponse do frontend.
+  // setup não devolve token: só cria a conta; a sessão começa no login.
   setup: (body: { name: string; email: string; password: string }) =>
-    api.post<AuthResponse>('/auth/setup', body),
-  login: (body: { email: string; password: string }) =>
-    api.post<AuthResponse>('/auth/login', body),
-  loginStudent: (body: { email: string; password: string }) =>
-    api.post<AuthResponse>('/auth/login-aluno', body),
-  forgotPassword: (body: { email: string }) =>
-    api.post<{ message: string }>('/auth/forgot-password', body),
-  resetPassword: (body: { token: string; password: string }) =>
-    api.post<{ message: string }>('/auth/reset-password', body),
-  changePassword: (body: { currentPassword: string; newPassword: string }) =>
-    api.post<{ message: string }>('/auth/change-password', body),
+    api.post<SetupResponse>('/auth/setup', { nome: body.name, email: body.email, senha: body.password }),
+  login: async (body: { email: string; password: string }) =>
+    mapAuthResponse(
+      await api.post<BackendAuthResponse>('/auth/login', { email: body.email, senha: body.password }),
+    ),
+  loginStudent: async (body: { email: string; password: string }) =>
+    mapAuthResponse(
+      await api.post<BackendAuthResponse>('/auth/login-aluno', { email: body.email, senha: body.password }),
+    ),
+  forgotPassword: async (body: { email: string }) =>
+    mapMessageResponse(await api.post<BackendMessageResponse>('/auth/forgot-password', body)),
+  resetPassword: async (body: { token: string; password: string }) =>
+    mapMessageResponse(
+      await api.post<BackendMessageResponse>('/auth/reset-password', { token: body.token, novaSenha: body.password }),
+    ),
+  changePassword: async (body: { currentPassword: string; newPassword: string }) =>
+    mapMessageResponse(
+      await api.post<BackendMessageResponse>('/auth/change-password', {
+        senhaAtual: body.currentPassword,
+        novaSenha: body.newPassword,
+      }),
+    ),
 }
 
 export const studentsApi = {

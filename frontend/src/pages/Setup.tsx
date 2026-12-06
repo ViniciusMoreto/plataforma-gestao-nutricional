@@ -25,8 +25,8 @@ export default function Setup() {
     setSubmitting(true)
     try {
       await setup(name.trim(), email.trim(), password)
-      toast('Conta do nutricionista criada com sucesso!', 'success')
-      navigate('/')
+      toast('Conta do nutricionista criada com sucesso! Agora entre com seu e-mail e senha.', 'success')
+      navigate('/login')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível criar a conta. Ela pode já existir — tente entrar.')
     } finally {
