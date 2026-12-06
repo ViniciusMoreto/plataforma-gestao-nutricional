@@ -206,7 +206,7 @@ export default function AssessmentForm() {
             {numField('Peso', weight, setWeight, 'kg', 'weight')}
             {numField('Altura', height, setHeight, 'cm', 'height')}
           </div>
-          <div className="card" style={{ marginTop: 14, background: 'var(--green-50)' }}>
+          <div className="card" style={{ marginTop: 14, background: 'var(--accent-soft)' }}>
             <b>IMC calculado: {bmi ? `${bmi.toFixed(1)} kg/m² — ${bmiCategory(bmi)}` : 'informe peso e altura para calcular'}</b>
             {idadeAluno !== null ? <span style={{ color: 'var(--muted)' }}> • Idade na avaliação: {idadeAluno} anos</span> : null}
           </div>
@@ -237,7 +237,7 @@ export default function AssessmentForm() {
             </div>
           </div>
 
-          <div className="card" style={{ marginTop: 16, background: 'var(--green-50)' }}>
+          <div className="card" style={{ marginTop: 16, background: 'var(--accent-soft)' }}>
             <h3 style={{ marginTop: 0 }}>Valores calculados em tempo real</h3>
             <p className="sub">{calculadosProntos} de {linhasCalc.length} indicadores calculados com os dados informados até agora.</p>
             <div className="table-wrap"><table className="table">

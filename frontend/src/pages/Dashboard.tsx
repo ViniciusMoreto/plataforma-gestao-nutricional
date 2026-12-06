@@ -61,11 +61,11 @@ export default function Dashboard() {
             <div style={{ height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e7e3" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Bar dataKey="Avaliações" fill="#166534" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Avaliações" fill="#16a34a" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

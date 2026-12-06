@@ -156,15 +156,15 @@ export default function Comparison() {
 
           <div style={{ marginTop: 16 }}>
             <ChartCard title="Evolução ao longo do tempo" subtitle="Todas as avaliações do aluno, em ordem cronológica.">
-              <div style={{ height: 280 }}>
+              <div style={{ height: 208 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e4e7e3" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
                     <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                     <YAxis yAxisId="left" tick={{ fontSize: 12 }} />
                     <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} domain={['auto', 'auto']} tickFormatter={(v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} />
                     <Tooltip formatter={(v, name) => (typeof v === 'number' ? (name === 'Densidade corporal' ? formatDensity(v) : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })) : String(v ?? ''))} />
-                    <Line type="monotone" yAxisId="left" dataKey="Peso" stroke="#166534" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" yAxisId="left" dataKey="Peso" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
                     <Line type="monotone" yAxisId="left" dataKey="% Gordura" stroke="#b45309" strokeWidth={2} dot={{ r: 3 }} />
                     <Line type="monotone" yAxisId="right" dataKey="Densidade corporal" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
@@ -182,14 +182,14 @@ export default function Comparison() {
                 </select>
               </div>
               <p className="sub print-only">Medida: {metricLabel}</p>
-              <div style={{ height: 280 }}>
+              <div style={{ height: 208 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={metricChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e4e7e3" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
                     <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
                     <Tooltip formatter={(v) => (typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 2, minimumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 0 }) : String(v ?? ''))} />
-                    <Line type="monotone" dataKey="Medida" name={metricLabel} stroke="#166534" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="Medida" name={metricLabel} stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

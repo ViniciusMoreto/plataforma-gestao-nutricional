@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../components/Toast'
+import { BrandMark } from '../components/Brand'
 import { ApiError } from '../lib/api'
 
 export default function Setup() {
@@ -37,7 +38,7 @@ export default function Setup() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="brand"><span className="brand-mark">🥑</span><span>NutriGestão<small>Gestão Nutricional</small></span></div>
+        <div className="brand"><BrandMark /><span>NutriGestão<small>Gestão Nutricional</small></span></div>
         <h1>Primeiro acesso</h1>
         <p className="lead">Crie a conta única do nutricionista administrador. Esta etapa só pode ser feita uma vez.</p>
         {error ? <div className="form-error" role="alert">{error}</div> : null}

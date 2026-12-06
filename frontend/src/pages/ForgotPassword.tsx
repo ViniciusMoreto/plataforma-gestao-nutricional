@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { authApi, ApiError } from '../lib/api'
+import { BrandMark } from '../components/Brand'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -26,7 +27,7 @@ export default function ForgotPassword() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="brand"><span className="brand-mark">🥑</span><span>NutriGestão<small>Gestão Nutricional</small></span></div>
+        <div className="brand"><BrandMark /><span>NutriGestão<small>Gestão Nutricional</small></span></div>
         <h1>Recuperar senha</h1>
         {sent ? (
           <>

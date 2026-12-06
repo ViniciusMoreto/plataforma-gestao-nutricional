@@ -147,14 +147,14 @@ export default function StudentProfile() {
         <>
         <ChartCard title="Evolução do peso e da gordura corporal" subtitle={sorted.length < 2 ? 'São necessárias ao menos 2 avaliações para traçar a evolução.' : `${sorted.length} avaliações no período.`}>
           {sorted.length === 0 ? <EmptyState icon="📈" title="Sem dados de evolução" description="Registre avaliações para acompanhar a evolução." /> : (
-            <div style={{ height: 300 }}>
+            <div style={{ height: 208 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e7e3" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="Peso" stroke="#166534" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Peso" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="Gordura" stroke="#b45309" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -173,14 +173,14 @@ export default function StudentProfile() {
           </div>
           <p className="sub print-only">Medida: {METRIC_OPTIONS.find((m) => m.key === chartMetric)?.label ?? ''}</p>
           {sorted.length === 0 ? <EmptyState icon="📈" title="Sem dados de evolução" description="Registre avaliações para acompanhar a evolução." /> : (
-            <div style={{ height: 300 }}>
+            <div style={{ height: 208 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={sorted.map((a) => ({ date: formatDate(a.date), Medida: getMetric(a, chartMetric) }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e7e3" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e0" />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
                   <Tooltip formatter={(v) => (typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 2, minimumFractionDigits: chartMetric === 'bodyDensity' ? 4 : 0 }) : String(v ?? ''))} />
-                  <Line type="monotone" dataKey="Medida" name={METRIC_OPTIONS.find((m) => m.key === chartMetric)?.label ?? 'Medida'} stroke="#166534" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Medida" name={METRIC_OPTIONS.find((m) => m.key === chartMetric)?.label ?? 'Medida'} stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

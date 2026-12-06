@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../components/Toast'
+import { BrandMark } from '../components/Brand'
 import { ApiError } from '../lib/api'
 
 export default function Login() {
@@ -40,7 +41,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="brand"><span className="brand-mark">🥑</span><span>NutriGestão<small>Gestão Nutricional</small></span></div>
+        <div className="brand"><BrandMark /><span>NutriGestão<small>Gestão Nutricional</small></span></div>
         <h1>Entrar na plataforma</h1>
         <p className="lead">Acesse com a sua conta de nutricionista ou de aluno.</p>
 

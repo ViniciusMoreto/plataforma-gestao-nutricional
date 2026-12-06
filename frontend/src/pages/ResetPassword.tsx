@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi, ApiError } from '../lib/api'
 import { useToast } from '../components/Toast'
+import { BrandMark } from '../components/Brand'
 
 export default function ResetPassword() {
   const [params] = useSearchParams()
@@ -34,7 +35,7 @@ export default function ResetPassword() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="brand"><span className="brand-mark">🥑</span><span>NutriGestão<small>Gestão Nutricional</small></span></div>
+        <div className="brand"><BrandMark /><span>NutriGestão<small>Gestão Nutricional</small></span></div>
         <h1>Redefinir senha</h1>
         <p className="lead">Crie uma nova senha para a sua conta.</p>
         {!token ? <div className="form-error" role="alert">Link de recuperação inválido. Solicite um novo link em “Esqueci minha senha”.</div> : null}
